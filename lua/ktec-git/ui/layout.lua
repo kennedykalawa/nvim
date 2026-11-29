@@ -13,9 +13,16 @@ function M.create_dual_pane(opts)
     opts = opts or {}
     local dims = window.calculate_dimensions(opts.width_ratio or 0.90, opts.height_ratio or 0.84)
 
-    local left_ratio = opts.left_ratio or 0.42
+    local left_ratio = opts.left_ratio or 0.44
     local left_width = math.floor(dims.width * left_ratio)
+    if dims.width >= 90 and left_width < 45 then
+        left_width = 45
+    end
     local right_width = dims.width - left_width - 1
+    if right_width < 30 and dims.width >= 75 then
+        right_width = 30
+        left_width = dims.width - right_width - 1
+    end
     if right_width < 20 then right_width = 20 end
 
     -- Left Pane

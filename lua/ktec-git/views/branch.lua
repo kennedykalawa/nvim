@@ -83,6 +83,7 @@ local function render_branches(branch_data)
         { key = "D", label = "Force Delete" },
         { key = "m", label = "Merge" },
         { key = "r", label = "Rename" },
+        { key = "?", label = "Help" },
         { key = "q", label = "Quit" },
     })
 
@@ -225,6 +226,7 @@ local function setup_keymaps(buf)
     vim.keymap.set("n", "D",    function() action_delete(true) end,  { buffer = buf, desc = "Force delete branch" })
     vim.keymap.set("n", "m",    action_merge,    { buffer = buf, desc = "Merge branch into HEAD" })
     vim.keymap.set("n", "r",    action_rename,   { buffer = buf, desc = "Rename branch" })
+    vim.keymap.set("n", "?",    function() require("ktec-git.views.help").open() end, { buffer = buf, desc = "Help" })
 end
 
 --- Refresh the branch manager buffer

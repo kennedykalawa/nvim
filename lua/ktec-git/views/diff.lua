@@ -103,6 +103,7 @@ local function render_diff(raw_diff, parsed)
         { key = "w", label = "Word Diff" },
         { key = "X", label = "Discard Hunk" },
         { key = "r", label = "Refresh" },
+        { key = "?", label = "Help" },
         { key = "q", label = "Quit" },
     })
 
@@ -451,6 +452,11 @@ local function setup_keymaps(buf)
             vim.notify("Diff refreshed", vim.log.levels.INFO, { title = "Ktec-Git" })
         end)
     end, { buffer = buf, desc = "Refresh diff" })
+
+    -- Help
+    vim.keymap.set("n", "?", function()
+        require("ktec-git.views.help").open()
+    end, { buffer = buf, desc = "Help & Action Palette" })
 end
 
 --- Refresh the diff studio content

@@ -156,6 +156,7 @@ local function render_dashboard(status, commits, stashes)
         { key = "p", label = "Pull" },
         { key = "X", label = "Discard" },
         { key = "r", label = "Refresh" },
+        { key = "?", label = "Help" },
         { key = "q", label = "Quit" },
     })
 
@@ -435,6 +436,11 @@ local function setup_keymaps(buf)
             vim.notify("Dashboard refreshed", vim.log.levels.INFO, { title = "Ktec-Git" })
         end)
     end, { buffer = buf, desc = "Refresh dashboard" })
+
+    -- Help cheat sheet
+    vim.keymap.set("n", "?", function()
+        require("ktec-git.views.help").open()
+    end, { buffer = buf, desc = "Toggle Help & Keymap Palette" })
 end
 
 --- Refresh all dashboard sections from git
