@@ -65,9 +65,9 @@ function M.open(opts)
         row = dims.row,
         col = dims.col,
         border = "rounded",
-        title = "  Ktec-Git • Commit  ",
+        title = opts.amend and "  Ktec-Git • Amend Commit (<C-s> to save update)  " or "  Ktec-Git • Commit  ",
         title_pos = "center",
-        footer = "  [<C-s>] Commit  [<C-p>] Commit & Push  [<C-a>] Amend  [<Esc>] Cancel  ",
+        footer = "  [<C-s> / <C-c><C-c>] Save & Send  [<C-p>] Commit & Push  [<C-a>] Amend  [<Esc>] Cancel  ",
         footer_pos = "center",
         style = "minimal",
     })
@@ -81,7 +81,17 @@ function M.open(opts)
     vim.wo[win].spell = true
 
     -- Preload conventional commit types or use provided type
-    if opts.type then
+    if opts.amend then
+        M.is_amend = true
+        git.runner.run({ "log", "-1", "--pretty=%B" }, function(err, stdout)
+            if not err and stdout and vim.api.nvim_buf_is_valid(buf) then
+                local last_msg = vim.split(vim.trim(stdout), "\n")
+                vim.api.nvim_buf_set_lines(buf, 0, -1, false, last_msg)
+                update_char_guard(buf)
+                vim.cmd("startinsert!")
+            end
+        end)
+    elseif opts.type then
         local initial_line = opts.type .. ": "
         vim.api.nvim_buf_set_lines(buf, 0, -1, false, { initial_line, "", "" })
         vim.api.nvim_win_set_cursor(win, { 1, #initial_line })
@@ -189,8 +199,8 @@ function M.open(opts)
                     update_char_guard(buf)
                 end
             end)
-            vim.api.nvim_win_set_config(win, { title = "  Ktec-Git • Amend Commit  " })
-            vim.notify("Amend mode: ON", vim.log.levels.INFO, { title = "Ktec-Git" })
+            vim.api.nvim_win_set_config(win, { title = "  Ktec-Git • Amend Commit (<C-s> to save update)  " })
+            vim.notify("Amend mode: ON (<C-s> to save amended message)", vim.log.levels.INFO, { title = "Ktec-Git" })
         else
             vim.api.nvim_win_set_config(win, { title = "  Ktec-Git • Commit  " })
             vim.notify("Amend mode: OFF", vim.log.levels.INFO, { title = "Ktec-Git" })
@@ -198,8 +208,10 @@ function M.open(opts)
     end
 
     -- Bind commit and amend keys
-    vim.keymap.set({ "n", "i" }, "<C-s>", function() do_commit(false) end, { buffer = buf, desc = "Commit changes" })
-    vim.keymap.set({ "n", "i" }, "<C-p>", function() do_commit(true) end,  { buffer = buf, desc = "Commit and push" })
+    vim.keymap.set({ "n", "i" }, "<C-s>", function() do_commit(false) end, { buffer = buf, desc = "Save and commit" })
+    vim.keymap.set({ "n", "i" }, "<C-c><C-c>", function() do_commit(false) end, { buffer = buf, desc = "Save and commit" })
+    vim.keymap.set("n", "<leader><CR>", function() do_commit(false) end, { buffer = buf, desc = "Save and commit" })
+    vim.keymap.set({ "n", "i" }, "<C-p>", function() do_commit(true) end,  { buffer = buf, desc = "Save, commit, and push" })
     vim.keymap.set({ "n", "i" }, "<C-a>", toggle_amend,                   { buffer = buf, desc = "Toggle amend mode" })
 
     -- Buffer-local write overrides
