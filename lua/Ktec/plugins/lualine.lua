@@ -47,7 +47,19 @@ return {
             sections = {
                 lualine_a = { mode },
                 lualine_b = { branch },
-                lualine_c = { diff, filename },
+                lualine_c = {
+                    diff,
+                    filename,
+                    {
+                        function()
+                            return require("nvim-navic").get_location()
+                        end,
+                        cond = function()
+                            return package.loaded["nvim-navic"] and require("nvim-navic").is_available()
+                        end,
+                        color = { fg = "#7aa2f7" },
+                    },
+                },
                 lualine_x = {
                     {
                         lazy_status.updates,
