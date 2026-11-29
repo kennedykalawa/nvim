@@ -121,20 +121,6 @@ return {
         },
     },
 
-    -- ─── 3. Neogit: Magit-style Git Command Center ──────────────────────────
-    {
-        "NeogitOrg/neogit",
-        cmd = "Neogit",
-        dependencies = { "nvim-lua/plenary.nvim", "sindrets/diffview.nvim" },
-        keys = {
-            { "<leader>gn", "<cmd>Neogit<CR>", desc = "Neogit (Magit status)" },
-        },
-        opts = {
-            integrations = { diffview = true },
-            graph_style  = "unicode",
-        },
-    },
-
     -- ─── 4. Git-Conflict: Visual 3-Way Merge Conflict Resolver ──────────────
     {
         "akinsho/git-conflict.nvim",
