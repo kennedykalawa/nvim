@@ -161,6 +161,85 @@ local function render_dashboard(status, commits, stashes)
     r:render()
 end
 
+--- Render diff or commit preview on the right pane
+--- @param item table?
+local function render_preview(item)
+    local r = M.right_renderer
+    if not r or not M.active_layout then return end
+    r:clear()
+
+    if not item or not item.type then
+        r:add_line({ { text = "  No file selected for preview", hl = "Comment" } })
+        r:render()
+        return
+    end
+
+    local function render_diff_lines(raw_diff, title)
+        r:clear()
+        if not raw_diff or vim.trim(raw_diff) == "" then
+            r:add_line({ { text = "  Binary file or no differences found", hl = "Comment" } })
+            r:render()
+            return
+        end
+
+        local lines = vim.split(raw_diff, "\n")
+        for _, line in ipairs(lines) do
+            local prefix = line:sub(1, 1)
+            if prefix == "+" and not line:find("^%+%+%+") then
+                r:add_line({ { text = line, hl = "KtecGitDiffAdd" } })
+            elseif prefix == "-" and not line:find("^%-%-%-") then
+                r:add_line({ { text = line, hl = "KtecGitDiffDelete" } })
+            elseif line:find("^@@") then
+                r:add_line({ { text = line, hl = "KtecGitDiffHeader" } })
+            elseif line:find("^diff %-%-git") or line:find("^index ") or line:find("^%+%+%+") or line:find("^%-%-%-") then
+                r:add_line({ { text = line, hl = "KtecGitDiffHunk" } })
+            else
+                r:add_line({ { text = line, hl = "Normal" } })
+            end
+        end
+        r:render()
+    end
+
+    if item.type == "staged_file" then
+        git.diff.get({ file = item.path, cached = true }, function(err, raw)
+            render_diff_lines(raw, "Staged Diff: " .. item.path)
+        end)
+    elseif item.type == "unstaged_file" or item.type == "conflict_file" then
+        git.diff.get({ file = item.path, cached = false }, function(err, raw)
+            render_diff_lines(raw, "Unstaged Diff: " .. item.path)
+        end)
+    elseif item.type == "untracked_file" then
+        r:add_line({ { text = "  [Untracked file] " .. item.path, hl = "KtecGitUntracked" } })
+        r:add_empty()
+        local full_path = (git.runner.get_root() or "") .. "/" .. item.path
+        local f = io.open(full_path, "r")
+        if f then
+            local count = 0
+            for l in f:lines() do
+                count = count + 1
+                if count > 150 then
+                    r:add_line({ { text = "  ... (truncated)", hl = "Comment" } })
+                    break
+                end
+                r:add_line({ { text = "+ " .. l, hl = "KtecGitDiffAdd" } })
+            end
+            f:close()
+        end
+        r:render()
+    elseif item.type == "commit_item" then
+        git.log.show(item.hash, function(err, stdout)
+            render_diff_lines(stdout, "Commit: " .. item.short_hash)
+        end)
+    elseif item.type == "stash_item" then
+        git.runner.run({ "stash", "show", "-p", item.id }, function(err, stdout)
+            render_diff_lines(stdout, "Stash: " .. item.id)
+        end)
+    else
+        r:add_line({ { text = "  Select a file or commit to preview diff", hl = "Comment" } })
+        r:render()
+    end
+end
+
 --- Handle staging action for current item or selection
 local function action_stage()
     if not M.navigator then return end
@@ -300,11 +379,18 @@ function M.open()
     M.left_renderer = ui.renderer.new(layout.left_buf)
     M.right_renderer = ui.renderer.new(layout.right_buf)
 
-    -- Attach navigation
-    M.navigator = ui.navigator.attach(layout.left_win, layout.left_buf, M.left_renderer)
+    -- Attach navigation with live preview callback
+    M.navigator = ui.navigator.attach(layout.left_win, layout.left_buf, M.left_renderer, function(item)
+        render_preview(item)
+    end)
     setup_keymaps(layout.left_buf)
 
-    M.refresh()
+    M.refresh(function()
+        if M.navigator then
+            local item = M.navigator.get_current_item()
+            render_preview(item)
+        end
+    end)
 end
 
 return M
