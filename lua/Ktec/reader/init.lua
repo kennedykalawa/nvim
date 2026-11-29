@@ -98,9 +98,9 @@ end
 function M.read_document(buf, filepath)
     local fmt = M.detect_format(filepath)
     if fmt == "pdf" then
-        require("Ktec.plugins.reader.pdf").load_into_buffer(buf, filepath)
+        require("Ktec.reader.pdf").load_into_buffer(buf, filepath)
     elseif fmt == "docx" then
-        require("Ktec.plugins.reader.docx").load_into_buffer(buf, filepath)
+        require("Ktec.reader.docx").load_into_buffer(buf, filepath)
     end
 end
 

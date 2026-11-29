@@ -2,7 +2,7 @@
 -- Ktec: PDF Extraction & Reader Backend
 -- ─────────────────────────────────────────────────────────────────────────────
 
-local core = require("Ktec.plugins.reader.init")
+local core = require("Ktec.reader.init")
 
 local M = {}
 
