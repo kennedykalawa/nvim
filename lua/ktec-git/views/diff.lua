@@ -356,6 +356,75 @@ local function action_unstage_hunk()
     end)
 end
 
+local word_diff_ns = vim.api.nvim_create_namespace("KtecGitWordDiff")
+local word_diff_active = false
+
+--- Discard the hunk under cursor from the working tree
+local function action_discard_hunk()
+    local hunk_range, hunk_idx = get_current_hunk()
+    if not hunk_range then
+        vim.notify("Cursor is not inside a hunk", vim.log.levels.WARN, { title = "Ktec-Git" })
+        return
+    end
+
+    local prompt = string.format("Discard changes in hunk #%d of %s?", hunk_idx or 1, hunk_range.file or "file")
+    vim.ui.select({ "Yes, discard hunk", "Cancel" }, { prompt = prompt }, function(choice)
+        if choice == "Yes, discard hunk" then
+            local patch, file = build_hunk_patch(hunk_range)
+            if not patch then
+                vim.notify("Could not construct patch for hunk", vim.log.levels.ERROR, { title = "Ktec-Git" })
+                return
+            end
+
+            apply_patch(patch, true, false, function(err)
+                if err then
+                    vim.notify("Discard hunk error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+                else
+                    vim.notify(string.format("Discarded hunk #%d in %s", hunk_idx or 1, file or "file"), vim.log.levels.INFO, { title = "Ktec-Git" })
+                    M.refresh()
+                end
+            end)
+        end
+    end)
+end
+
+--- Highlight word/character differences between consecutive - and + lines
+local function action_toggle_word_diff()
+    if not M.buf or not vim.api.nvim_buf_is_valid(M.buf) then return end
+    word_diff_active = not word_diff_active
+
+    if not word_diff_active then
+        vim.api.nvim_buf_clear_namespace(M.buf, word_diff_ns, 0, -1)
+        vim.notify("Word diff: OFF", vim.log.levels.INFO, { title = "Ktec-Git" })
+        return
+    end
+
+    local lines = vim.api.nvim_buf_get_lines(M.buf, 0, -1, false)
+    for i = 1, #lines - 1 do
+        local l1 = lines[i]
+        local l2 = lines[i + 1]
+        if l1:find("^%-") and l2:find("^%+") then
+            -- Compare substrings
+            local s1 = l1:sub(2)
+            local s2 = l2:sub(2)
+            -- Find first mismatch
+            local start_idx = 1
+            while start_idx <= #s1 and start_idx <= #s2 and s1:sub(start_idx, start_idx) == s2:sub(start_idx, start_idx) do
+                start_idx = start_idx + 1
+            end
+
+            -- Highlight changed token in l2
+            if start_idx <= #s2 then
+                vim.api.nvim_buf_set_extmark(M.buf, word_diff_ns, i, start_idx, {
+                    end_col = #l2,
+                    hl_group = "IncSearch",
+                })
+            end
+        end
+    end
+    vim.notify("Word diff: ON", vim.log.levels.INFO, { title = "Ktec-Git" })
+end
+
 --- Setup interactive keymaps on the diff studio buffer
 --- @param buf number
 local function setup_keymaps(buf)
@@ -363,6 +432,12 @@ local function setup_keymaps(buf)
     vim.keymap.set("n", "s", action_stage_hunk,   { buffer = buf, desc = "Stage hunk under cursor" })
     vim.keymap.set("n", "u", action_unstage_hunk, { buffer = buf, desc = "Unstage hunk under cursor" })
     vim.keymap.set("v", "s", action_stage_visual_lines, { buffer = buf, desc = "Stage visually selected lines" })
+
+    -- Hunk discard
+    vim.keymap.set("n", "X", action_discard_hunk, { buffer = buf, desc = "Discard hunk under cursor" })
+
+    -- Word diff toggle
+    vim.keymap.set("n", "w", action_toggle_word_diff, { buffer = buf, desc = "Toggle word/token diff" })
 
     -- Hunk navigation
     vim.keymap.set("n", "]h", function() jump_hunk("next") end, { buffer = buf, desc = "Next hunk" })
