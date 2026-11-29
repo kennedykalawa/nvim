@@ -164,6 +164,58 @@ local function action_delete(force)
     end)
 end
 
+--- Handle merging selected branch into current HEAD
+local function action_merge()
+    if not M.navigator then return end
+    local item = M.navigator.get_current_item()
+    if not item or not item.name then
+        vim.notify("No branch selected", vim.log.levels.WARN, { title = "Ktec-Git" })
+        return
+    end
+
+    if item.is_current then
+        vim.notify("Cannot merge branch into itself!", vim.log.levels.ERROR, { title = "Ktec-Git" })
+        return
+    end
+
+    local prompt = string.format("Merge '%s' into HEAD?", item.name)
+    vim.ui.select({ "Yes, merge branch", "Cancel" }, { prompt = prompt }, function(choice)
+        if choice == "Yes, merge branch" then
+            git.branch.merge(item.name, function(err)
+                if err then
+                    vim.notify("Merge error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+                else
+                    vim.notify("Merged " .. item.name .. " into HEAD", vim.log.levels.INFO, { title = "Ktec-Git" })
+                    M.refresh()
+                end
+            end)
+        end
+    end)
+end
+
+--- Handle renaming the selected local branch
+local function action_rename()
+    if not M.navigator then return end
+    local item = M.navigator.get_current_item()
+    if not item or not item.name or item.type ~= "local_branch" then
+        vim.notify("Select a local branch to rename", vim.log.levels.WARN, { title = "Ktec-Git" })
+        return
+    end
+
+    vim.ui.input({ prompt = "Rename branch '" .. item.name .. "' to: ", default = item.name }, function(new_name)
+        if not new_name or vim.trim(new_name) == "" or vim.trim(new_name) == item.name then return end
+        new_name = vim.trim(new_name)
+        git.branch.rename(item.name, new_name, function(err)
+            if err then
+                vim.notify("Rename branch error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+            else
+                vim.notify(string.format("Renamed branch '%s' to '%s'", item.name, new_name), vim.log.levels.INFO, { title = "Ktec-Git" })
+                M.refresh()
+            end
+        end)
+    end)
+end
+
 --- Setup keymaps on branch manager buffer
 --- @param buf number
 local function setup_keymaps(buf)
@@ -171,6 +223,8 @@ local function setup_keymaps(buf)
     vim.keymap.set("n", "n",    action_create,   { buffer = buf, desc = "Create new branch" })
     vim.keymap.set("n", "d",    function() action_delete(false) end, { buffer = buf, desc = "Delete branch" })
     vim.keymap.set("n", "D",    function() action_delete(true) end,  { buffer = buf, desc = "Force delete branch" })
+    vim.keymap.set("n", "m",    action_merge,    { buffer = buf, desc = "Merge branch into HEAD" })
+    vim.keymap.set("n", "r",    action_rename,   { buffer = buf, desc = "Rename branch" })
 end
 
 --- Refresh the branch manager buffer

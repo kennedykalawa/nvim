@@ -117,4 +117,19 @@ function M.delete(name, force, cb)
     runner.run({ "branch", flag, name }, cb)
 end
 
+--- Merge a branch into the current HEAD
+--- @param name string
+--- @param cb function
+function M.merge(name, cb)
+    runner.run({ "merge", name }, cb)
+end
+
+--- Rename a local branch
+--- @param old_name string
+--- @param new_name string
+--- @param cb function
+function M.rename(old_name, new_name, cb)
+    runner.run({ "branch", "-m", old_name, new_name }, cb)
+end
+
 return M
