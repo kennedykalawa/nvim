@@ -80,7 +80,7 @@ function M.open(opts)
     vim.wo[win].cursorline = true
     vim.wo[win].spell = true
 
-    -- Preload conventional commit types or use provided type
+    -- Direct manual commit editing (or preload previous message for amend)
     if opts.amend then
         M.is_amend = true
         git.runner.run({ "log", "-1", "--pretty=%B" }, function(err, stdout)
@@ -91,40 +91,12 @@ function M.open(opts)
                 vim.cmd("startinsert!")
             end
         end)
-    elseif opts.type then
-        local initial_line = opts.type .. ": "
-        vim.api.nvim_buf_set_lines(buf, 0, -1, false, { initial_line, "", "" })
-        vim.api.nvim_win_set_cursor(win, { 1, #initial_line })
-        vim.cmd("startinsert!")
-        update_char_guard(buf)
-    elseif opts.skip_select then
+    else
+        -- Open blank buffer directly for pure manual commit writing
         vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "", "", "" })
         vim.api.nvim_win_set_cursor(win, { 1, 0 })
         vim.cmd("startinsert!")
         update_char_guard(buf)
-    else
-        local choices = {}
-        for _, cc in ipairs(config.options.conventional_commits or {}) do
-            table.insert(choices, string.format("%s: %s", cc.type, cc.desc))
-        end
-        table.insert(choices, "manual: custom commit message without prefix")
-
-        vim.ui.select(choices, { prompt = "Select Commit Type:" }, function(choice)
-            if not vim.api.nvim_win_is_valid(win) or not vim.api.nvim_buf_is_valid(buf) then return end
-
-            if choice and not choice:find("^manual") then
-                local type_name = choice:match("^(%w+):")
-                local initial_line = type_name .. ": "
-                vim.api.nvim_buf_set_lines(buf, 0, -1, false, { initial_line, "", "" })
-                vim.api.nvim_win_set_cursor(win, { 1, #initial_line })
-            else
-                vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "", "", "" })
-                vim.api.nvim_win_set_cursor(win, { 1, 0 })
-            end
-
-            vim.cmd("startinsert!")
-            update_char_guard(buf)
-        end)
     end
 
     -- Character guard listener
