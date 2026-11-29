@@ -35,12 +35,24 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
--- Hard wrap ONLY for markdown and git commits (not code files)
+-- Hard wrap ONLY for markdown and text
 vim.api.nvim_create_autocmd("FileType", {
-    pattern = { "markdown", "gitcommit", "text" },
+    pattern = { "markdown", "text" },
     callback = function()
         vim.opt_local.textwidth = 80
         vim.opt_local.formatoptions:append("t")
+        vim.opt_local.wrap = true
+        vim.opt_local.linebreak = true
+    end,
+})
+
+-- Git commits: spell check & standard 72 wrap with 50/72 guide
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = "gitcommit",
+    callback = function()
+        vim.opt_local.spell = true
+        vim.opt_local.textwidth = 72
+        vim.opt_local.colorcolumn = "50,72"
         vim.opt_local.wrap = true
         vim.opt_local.linebreak = true
     end,

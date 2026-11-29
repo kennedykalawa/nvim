@@ -83,23 +83,6 @@ return {
         },
     },
 
-    -- ─── Git conflict resolver ───────────────────────────────────────────────
-    {
-        "akinsho/git-conflict.nvim",
-        event = "BufReadPre",
-        version = "*",
-        opts = {
-            default_mappings = true,
-            default_commands = true,
-            disable_diagnostics = false,
-            list_opener = "copen",
-            highlights = {
-                incoming = "DiffAdd",
-                current  = "DiffText",
-            },
-        },
-    },
-
     -- ─── Better quickfix ────────────────────────────────────────────────────
     {
         "stevearc/quicker.nvim",
@@ -284,39 +267,6 @@ return {
                 unchecked = { icon = "󰄱 " },
                 checked   = { icon = "󰱒 " },
             },
-        },
-    },
-
-    -- ─── Diffview: git diffs & file history ──────────────────────────────────
-    {
-        "sindrets/diffview.nvim",
-        cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory" },
-        keys = {
-            { "<leader>gdo", "<cmd>DiffviewOpen<CR>",          desc = "Diffview open" },
-            { "<leader>gdc", "<cmd>DiffviewClose<CR>",         desc = "Diffview close" },
-            { "<leader>gdh", "<cmd>DiffviewFileHistory %<CR>", desc = "File history" },
-            { "<leader>gdH", "<cmd>DiffviewFileHistory<CR>",   desc = "Repo history" },
-        },
-        opts = {
-            enhanced_diff_hl = true,
-            view = {
-                default      = { layout = "diff2_horizontal" },
-                file_history = { layout = "diff2_horizontal" },
-            },
-        },
-    },
-
-    -- ─── Neogit: Magit-style git UI ───────────────────────────────────────────
-    {
-        "NeogitOrg/neogit",
-        cmd = "Neogit",
-        dependencies = { "nvim-lua/plenary.nvim", "sindrets/diffview.nvim" },
-        keys = {
-            { "<leader>gn", "<cmd>Neogit<CR>", desc = "Neogit" },
-        },
-        opts = {
-            integrations = { diffview = true },
-            graph_style  = "unicode",
         },
     },
 

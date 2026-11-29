@@ -23,6 +23,8 @@ return {
                 { "<leader>p",  group = "picker/find" },
                 { "<leader>a",  group = "ai cli" },
                 { "<leader>g",  group = "git" },
+                { "<leader>gh", group = "git hunks/blame" },
+                { "<leader>gc", group = "git conflicts" },
                 { "<leader>h",  group = "harpoon" },
                 { "<leader>l",  group = "lsp" },
                 { "<leader>r",  group = "run/tasks/request" },
