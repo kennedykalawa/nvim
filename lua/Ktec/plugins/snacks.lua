@@ -109,6 +109,7 @@ return {
             bufdelete = { enabled = true },
             rename = { enabled = true },
             scratch = { enabled = true },
+            explorer = { enabled = true },
             lazygit = { enabled = true },
             dashboard = {
                 enabled = false,
@@ -222,6 +223,7 @@ return {
             { "<leader>gl",  function() require("snacks").lazygit.log() end,             desc = "Lazygit log" },
             { "<leader>gfl", function() require("snacks").lazygit.log_file() end,        desc = "Lazygit file log" },
             { "<leader>rN",  function() require("snacks").rename.rename_file() end,      desc = "Rename file" },
+            { "<leader>e",   function() require("snacks").explorer() end,                 desc = "File Explorer" },
             { "<leader>.",   function() require("snacks").scratch() end,                  desc = "Toggle Scratchpad" },
             { "<leader>bs",  function() require("snacks").scratch.select() end,           desc = "Select Scratchpad" },
             { "<leader>bd",  function() require("snacks").bufdelete() end,               desc = "Delete buffer" },
