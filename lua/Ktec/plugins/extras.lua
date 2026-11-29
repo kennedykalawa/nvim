@@ -170,7 +170,9 @@ return {
                         return vim.trim(ret)
                     end,
                     offsets = {
-                        { filetype = "oil", text = "Oil", text_align = "center", separator = true },
+                        { filetype = "NvimTree", text = "󰙅 Explorer", text_align = "left", separator = true },
+                        { filetype = "oil", text = "󰏇 File System", text_align = "center", separator = true },
+                        { filetype = "snacks_layout_box", text = "󰙅 Explorer", text_align = "left", separator = true },
                     },
                     color_icons = true,
                     separator_style = "slant",

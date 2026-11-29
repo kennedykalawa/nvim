@@ -1,4 +1,6 @@
-vim.cmd("let g:netrw_banner = 0")
+-- Disable legacy netrw in favor of oil.nvim and snacks explorer
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
 
 -- line numbers
 vim.opt.nu = true
