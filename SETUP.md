@@ -341,24 +341,30 @@ Commands are also available:
 | `<leader>cw` | Trim trailing whitespace |
 | `sj` / `sk` | Join/split arguments with MiniSplitJoin |
 
-## Document Reader (PDF, DOCX, Markdown)
+## Document & Media Reader (PDF, DOCX, Images, Videos, Markdown)
 
-A native, high-performance in-editor document reader suite with automated format extraction and visual markdown rendering:
-- **Automatic loading**: Opening any `*.pdf`, `*.docx`, or `*.doc` file automatically triggers the reader.
+A native, high-performance in-editor media inspection and document reader suite with automated format extraction and visual markdown rendering:
+- **Automatic loading**: Opening any `*.pdf`, `*.docx`, `*.doc`, `*.png`, `*.jpg`, `*.jpeg`, `*.gif`, `*.webp`, `*.svg`, `*.bmp`, `*.avif`, `*.mp4`, `*.mkv`, `*.webm`, `*.mov`, `*.avi`, or `*.flv` file automatically triggers the reader.
 - **PDF Engine**: High-fidelity text and page layout extraction via `pdftotext -layout`.
 - **DOCX Engine**: Built-in Python 3 OpenXML stream parser converting Word document headings, bullet points, and paragraphs into clean Markdown.
-- **Visual Styling**: Direct integration with `render-markdown.nvim` for rich headers, callouts, and clean typography.
-- **OS Fallback**: One-touch external viewer launch (`xdg-open`) via `gx` or `<leader>vo`.
+- **Image Engine**: ImageMagick metadata extraction (dimensions, format, size, colorspace) with Kitty Graphics Protocol preview.
+- **Video Engine**: FFprobe stream inspection (duration, resolution, fps, codecs, bitrate) with `ffmpegthumbnailer` frame preview and one-key detached MPV playback.
+- **OS Fallback**: One-touch external viewer launch (`xdg-open` / `mpv` / `loupe`) via `gx` or `<leader>vo`.
 
 | Key / Command | Action |
 | --- | --- |
 | `<leader>vr` | Prompt / open document in reader buffer |
-| `<leader>vo` or `gx` | Open current document in system GUI viewer (`xdg-open`) |
-| `q` (in reader) | Close document reader buffer |
-| `r` (in reader) | Reload and re-extract document contents |
+| `<leader>vi` | Open image in image viewer |
+| `<leader>vm` | Open video in media inspector |
+| `p` or `<CR>` (in video) | Play video in detached MPV player |
+| `<leader>vo` or `gx` | Open current document/media in system GUI viewer (`xdg-open` / `mpv`) |
+| `q` (in reader) | Close document/media reader buffer |
+| `r` (in reader) | Reload and re-extract document/media contents |
 | `]]` / `[[` | Jump to next / previous section header or page break |
 | `:DocReader [path]` | Open specific document in reader buffer |
-| `:DocOpenExternal [path]` | Open specific document in system GUI viewer |
+| `:ImageViewer [path]` | Open specific image in image viewer |
+| `:VideoViewer [path]` | Open specific video in media inspector |
+| `:DocOpenExternal [path]` | Open specific document/media in system GUI viewer |
 
 ## Debugger (DAP) & VS Code Parity Upgrades
 

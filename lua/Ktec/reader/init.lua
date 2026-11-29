@@ -1,12 +1,12 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- Ktec: Document Reader Core Engine (PDF, DOCX, MD)
+-- Ktec: Document & Media Reader Core Engine (PDF, DOCX, Images, Videos, MD)
 -- ─────────────────────────────────────────────────────────────────────────────
 
 local M = {}
 
 --- Detect format of file based on extension
 --- @param filepath string
---- @return string? format "pdf"|"docx"|"markdown"|"unknown"
+--- @return string? format "pdf"|"docx"|"image"|"video"|"markdown"|"epub"
 function M.detect_format(filepath)
     if not filepath or filepath == "" then return nil end
     local ext = filepath:match("%.([^%.]+)$")
@@ -17,6 +17,12 @@ function M.detect_format(filepath)
         return "pdf"
     elseif ext == "docx" or ext == "doc" then
         return "docx"
+    elseif ext == "png" or ext == "jpg" or ext == "jpeg" or ext == "gif" or ext == "webp"
+        or ext == "svg" or ext == "bmp" or ext == "avif" or ext == "ico" then
+        return "image"
+    elseif ext == "mp4" or ext == "mkv" or ext == "webm" or ext == "mov" or ext == "avi"
+        or ext == "flv" or ext == "wmv" or ext == "m4v" then
+        return "video"
     elseif ext == "md" or ext == "markdown" then
         return "markdown"
     elseif ext == "epub" then
@@ -79,12 +85,12 @@ function M.setup_reader_buffer(buf, filepath)
     end, "Previous section or page")
 end
 
---- Open original document in system viewer
+--- Open original document or media in system viewer
 --- @param filepath? string
 function M.open_external(filepath)
     filepath = filepath or vim.api.nvim_buf_get_name(0)
     if not filepath or filepath == "" then return end
-    vim.notify("Opening document in system viewer: " .. vim.fn.fnamemodify(filepath, ":t"), vim.log.levels.INFO, { title = "Document Reader" })
+    vim.notify("Opening in system viewer: " .. vim.fn.fnamemodify(filepath, ":t"), vim.log.levels.INFO, { title = "Media & Doc Reader" })
     if vim.ui and vim.ui.open then
         vim.ui.open(filepath)
     else
@@ -92,7 +98,7 @@ function M.open_external(filepath)
     end
 end
 
---- Read and display document into buffer
+--- Read and display document or media into buffer
 --- @param buf number
 --- @param filepath string
 function M.read_document(buf, filepath)
@@ -101,10 +107,14 @@ function M.read_document(buf, filepath)
         require("Ktec.reader.pdf").load_into_buffer(buf, filepath)
     elseif fmt == "docx" then
         require("Ktec.reader.docx").load_into_buffer(buf, filepath)
+    elseif fmt == "image" then
+        require("Ktec.reader.image").load_into_buffer(buf, filepath)
+    elseif fmt == "video" then
+        require("Ktec.reader.video").load_into_buffer(buf, filepath)
     end
 end
 
---- Open a document file in a reader buffer
+--- Open a document or media file in a reader buffer
 --- @param filepath? string
 function M.open(filepath)
     if not filepath or filepath == "" then
@@ -113,7 +123,7 @@ function M.open(filepath)
         if fmt and fmt ~= "markdown" then
             filepath = current
         else
-            vim.ui.input({ prompt = "Document path (PDF/DOCX): ", completion = "file" }, function(input)
+            vim.ui.input({ prompt = "Media/Doc path (PDF/DOCX/PNG/MP4): ", completion = "file" }, function(input)
                 if input and input ~= "" then
                     M.open(vim.fn.expand(input))
                 end
@@ -140,7 +150,11 @@ function M.setup()
 
     vim.api.nvim_create_autocmd({ "BufReadCmd" }, {
         group = augroup,
-        pattern = { "*.pdf", "*.docx", "*.doc" },
+        pattern = {
+            "*.pdf", "*.docx", "*.doc",
+            "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp", "*.svg", "*.bmp", "*.avif", "*.ico",
+            "*.mp4", "*.mkv", "*.webm", "*.mov", "*.avi", "*.flv", "*.wmv", "*.m4v",
+        },
         callback = function(args)
             M.read_document(args.buf, args.file)
         end,
@@ -150,21 +164,39 @@ function M.setup()
     vim.api.nvim_create_user_command("DocReader", function(opts)
         local path = opts.args ~= "" and vim.fn.expand(opts.args) or nil
         M.open(path)
-    end, { nargs = "?", complete = "file", desc = "Open PDF or DOCX document in reader" })
+    end, { nargs = "?", complete = "file", desc = "Open document or media in reader" })
+
+    vim.api.nvim_create_user_command("ImageViewer", function(opts)
+        local path = opts.args ~= "" and vim.fn.expand(opts.args) or nil
+        M.open(path)
+    end, { nargs = "?", complete = "file", desc = "Open image file in viewer" })
+
+    vim.api.nvim_create_user_command("VideoViewer", function(opts)
+        local path = opts.args ~= "" and vim.fn.expand(opts.args) or nil
+        M.open(path)
+    end, { nargs = "?", complete = "file", desc = "Open video file in inspector" })
 
     vim.api.nvim_create_user_command("DocOpenExternal", function(opts)
         local path = opts.args ~= "" and vim.fn.expand(opts.args) or nil
         M.open_external(path)
-    end, { nargs = "?", complete = "file", desc = "Open document in OS default viewer" })
+    end, { nargs = "?", complete = "file", desc = "Open document or media in OS default viewer" })
 
     -- Global Keymaps
     vim.keymap.set("n", "<leader>vr", function()
         M.open()
     end, { desc = "Document reader: open file" })
 
+    vim.keymap.set("n", "<leader>vi", function()
+        M.open()
+    end, { desc = "Image viewer: inspect image" })
+
+    vim.keymap.set("n", "<leader>vm", function()
+        M.open()
+    end, { desc = "Media inspector: inspect video" })
+
     vim.keymap.set("n", "<leader>vo", function()
         M.open_external()
-    end, { desc = "Document reader: open external" })
+    end, { desc = "Media reader: open external" })
 end
 
 return M
