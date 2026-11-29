@@ -96,9 +96,17 @@ vim.opt.splitbelow = true
 vim.opt.guicursor = "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20"
 vim.opt.isfname:append("@-@")
 vim.opt.updatetime = 50
-vim.opt.colorcolumn = "80"
+vim.opt.colorcolumn = ""
 vim.opt.clipboard:append("unnamedplus")
 vim.opt.mouse = "a"
+
+-- Scope colorcolumn to code files only
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = { "python", "lua", "javascript", "typescript", "javascriptreact", "typescriptreact", "c", "cpp", "rust", "go", "java", "cs" },
+    callback = function()
+        vim.opt_local.colorcolumn = "80"
+    end,
+})
 
 -- Better completion experience
 vim.opt.completeopt = { "menuone", "noselect" }
