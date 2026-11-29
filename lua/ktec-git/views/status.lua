@@ -348,6 +348,21 @@ end
 --- Setup interactive keymaps on the status buffer
 --- @param buf number
 local function setup_keymaps(buf)
+    -- Open Diff Studio
+    local function action_open_diff()
+        if not M.navigator then return end
+        local item = M.navigator.get_current_item()
+        local file = item and item.path or nil
+        local cached = item and (item.type == "staged_file") or false
+        require("ktec-git.views.diff").open(file, {
+            cached = cached,
+            on_close = function() M.refresh() end,
+        })
+    end
+
+    vim.keymap.set("n", "d", action_open_diff, { buffer = buf, desc = "Open Diff Studio" })
+    vim.keymap.set("n", "<CR>", action_open_diff, { buffer = buf, desc = "Open Diff Studio" })
+
     -- Stage / Unstage
     vim.keymap.set({ "n", "v" }, "s", action_stage,   { buffer = buf, desc = "Stage file / selection" })
     vim.keymap.set({ "n", "v" }, "u", action_unstage, { buffer = buf, desc = "Unstage file / selection" })

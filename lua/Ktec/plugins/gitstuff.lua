@@ -92,13 +92,22 @@ return {
             {
                 "<leader>gd",
                 function()
+                    local file = vim.fn.expand("%:~:.")
+                    if file == "" or vim.bo.buftype ~= "" then file = nil end
+                    require("ktec-git").open_diff(file)
+                end,
+                desc = "Ktec-Git Diff Studio",
+            },
+            {
+                "<leader>gD",
+                function()
                     if next(require("diffview.lib").views) == nil then
                         vim.cmd("DiffviewOpen")
                     else
                         vim.cmd("DiffviewClose")
                     end
                 end,
-                desc = "Toggle Diffview (side-by-side)",
+                desc = "Diffview (side-by-side split)",
             },
             { "<leader>gfh", "<cmd>DiffviewFileHistory %<CR>", desc = "File history (diffview)" },
             { "<leader>gH",  "<cmd>DiffviewFileHistory<CR>",   desc = "Branch / Repo history" },
