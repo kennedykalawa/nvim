@@ -233,21 +233,36 @@ Commands are also available:
 | `:AiReview` | Review the current file |
 | `:AiExplainError` | Explain diagnostic/current line |
 
-## Git (Supercharged Suite)
+## Git (Ktec-Git Supercharged Suite)
 
-### Quick Controls & GUIs
+`ktec-git` is the unified, native, keyboard-driven Git suite built directly into this configuration. It unifies staging, diffing, conventional commits, branch management, real-time GitLens line blame, permalinks, and 3-way conflict resolution. See [KTEC_GIT.md](file:///home/ktec/.config/nvim/KTEC_GIT.md) for full architecture and manuals.
+
+### Native Ktec-Git Controls
 | Key | Action |
-| --- | --- |
-| `<leader>gg` | LazyGit (Floating full Git TUI) |
-| `<leader>gn` | Neogit (Magit-style Git control center) |
-| `<leader>gd` | Toggle Diffview (side-by-side split diff with file tree) |
+| :--- | :--- |
+| `<leader>gg` | **Ktec-Git Dashboard** (Dual-pane staging & live diff preview) |
+| `<leader>gd` | **Ktec-Git Diff Studio** (Single-hunk & visual line staging, word diff) |
+| `<leader>gc` | **Conventional Commit Assistant** (Type selection, 50/72 char guard, amend) |
+| `<leader>gb` | **Branch & Remote Manager** (Checkout, new, delete, merge, rename) |
+| `<leader>ghb` | **Git Blame Inspector Card** (Floating card with full commit body & stats) |
+| `<leader>ghB` | **Toggle Inline Ghost Blame** (Real-time debounced EOL virtual text) |
+| `<leader>gy` | **Copy GitHub / GitLab Permalink** for active line/selection |
+| `<leader>go` | **Open Permalink** directly in default web browser |
+| `<leader>g?` | **Ktec-Git Action Palette & Cheat Sheet** |
+
+### External Git Utilities & Pickers
+| Key | Action |
+| :--- | :--- |
+| `<leader>lg` | LazyGit (External terminal TUI fallback) |
+| `<leader>gl` | LazyGit commit log |
+| `<leader>gD` | Diffview side-by-side full repo split |
 | `<leader>gfh` | Diffview file history for current file |
-| `<leader>gH` | Diffview repo / branch history |
-| `<leader>go` | Open current line/selection on GitHub/GitLab (browser) |
-| `<leader>gy` | Copy GitHub/GitLab permalink to clipboard |
+| `<leader>gB` | Snacks Git branches picker |
+| `<leader>gC` | Snacks Git commit history picker |
+| `<leader>gs` | Snacks Git status picker |
+| `<leader>gL` | Snacks Git line history picker |
 | `<leader>gP` | Git push (Fugitive) |
 | `<leader>gpl` | Git pull with rebase (Fugitive) |
-| `<leader>gt` | Start upstream push command |
 
 ### Hunks, Inline Diffs & Blame (`<leader>gh`)
 | Key | Action |
