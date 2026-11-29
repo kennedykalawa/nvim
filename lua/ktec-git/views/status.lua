@@ -153,6 +153,7 @@ local function render_dashboard(status, commits, stashes)
         { key = "A", label = "Amend" },
         { key = "z", label = "Stash" },
         { key = "b", label = "Branch" },
+        { key = "G", label = "Graph" },
         { key = "P", label = "Push" },
         { key = "F", label = "Force Push" },
         { key = "p", label = "Pull" },
@@ -702,6 +703,11 @@ local function setup_keymaps(buf)
             vim.notify("Dashboard refreshed", vim.log.levels.INFO, { title = "Ktec-Git" })
         end)
     end, { buffer = buf, desc = "Refresh dashboard" })
+
+    -- Visual Git Graph Studio
+    vim.keymap.set("n", "G", function()
+        require("ktec-git.views.graph").open()
+    end, { buffer = buf, desc = "Open Git Graph Studio" })
 
     -- Help cheat sheet
     vim.keymap.set("n", "?", function()

@@ -25,6 +25,10 @@ vim.api.nvim_create_user_command("KtecGitBranch", function()
     require("ktec-git").branch()
 end, { desc = "Open Ktec-Git Branch Manager" })
 
+vim.api.nvim_create_user_command("KtecGitGraph", function()
+    require("ktec-git").graph()
+end, { desc = "Open Ktec-Git Visual Graph Studio" })
+
 vim.api.nvim_create_user_command("KtecGitBlame", function()
     require("ktec-git").inspect_blame()
 end, { desc = "Inspect Git Blame on current line" })

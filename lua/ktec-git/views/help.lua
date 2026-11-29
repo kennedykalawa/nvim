@@ -51,6 +51,7 @@ local HELP_SECTIONS = {
             { key = "R (commit)", desc = "Reset branch to commit (Soft, Mixed, Hard)" },
             { key = "y (commit)", desc = "Copy commit hash to clipboard" },
             { key = "b", desc = "Open Branch Manager view" },
+            { key = "G", desc = "Open Visual Git Graph & Topology Studio" },
             { key = "<CR> (branch)", desc = "Checkout highlighted branch" },
             { key = "n (branch)", desc = "Create and checkout new branch" },
             { key = "m (branch)", desc = "Merge selected branch into HEAD" },

@@ -34,6 +34,11 @@ function M.branch(opts)
     require("ktec-git.views.branch").open(opts)
 end
 
+-- Open Ktec-Git Visual Graph Studio
+function M.graph(opts)
+    require("ktec-git.views.graph").open(opts)
+end
+
 -- Inspect Blame card for current line
 function M.inspect_blame()
     require("ktec-git.gitlens.blame").inspect()
@@ -83,6 +88,12 @@ M.branch_view = setmetatable({}, {
     end,
 })
 
+M.graph_view = setmetatable({}, {
+    __index = function(_, k)
+        return require("ktec-git.views.graph")[k]
+    end,
+})
+
 M.blame = setmetatable({}, {
     __index = function(_, k)
         return require("ktec-git.gitlens.blame")[k]
@@ -118,6 +129,10 @@ end, { desc = "Open Ktec-Git Commit Assistant" })
 vim.api.nvim_create_user_command("KtecGitBranch", function()
     M.branch()
 end, { desc = "Open Ktec-Git Branch Manager" })
+
+vim.api.nvim_create_user_command("KtecGitGraph", function()
+    M.graph()
+end, { desc = "Open Ktec-Git Visual Graph Studio" })
 
 vim.api.nvim_create_user_command("KtecGitBlame", function()
     M.inspect_blame()
