@@ -56,6 +56,7 @@ return {
             },
             input = { enabled = true },
             scroll = { enabled = true },
+            bigfile = { enabled = true },
             quickfile = {
                 enabled = true,
                 exclude = { "latex" },
