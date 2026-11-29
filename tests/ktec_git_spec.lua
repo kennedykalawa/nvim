@@ -142,6 +142,7 @@ local function run_tests()
     print("==================================================")
     print("  ALL 9 INTEGRATION TEST SUITES PASSED (100%)     ")
     print("==================================================")
+    vim.cmd("qall!")
 end
 
 run_tests()
