@@ -12,9 +12,9 @@ return {
   config = function()
     require("neotest").setup({
       adapters = {
-        require("neotest-vitest"),
-        require("neotest-python")(),
-        require("neotest-jest")(),
+        require("neotest-vitest")({}),
+        require("neotest-python")({}),
+        require("neotest-jest")({}),
       },
       discovery = { enabled = true, concurrent = 1 },
       running = { concurrent = true },
