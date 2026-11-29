@@ -10,6 +10,7 @@ local log     = require("ktec-git.git.log")
 local diff    = require("ktec-git.git.diff")
 local actions = require("ktec-git.git.actions")
 local blame   = require("ktec-git.git.blame")
+local remote  = require("ktec-git.git.remote")
 
 local M = {
     runner  = runner,
@@ -20,6 +21,7 @@ local M = {
     diff    = diff,
     actions = actions,
     blame   = blame,
+    remote  = remote,
 }
 
 return M
