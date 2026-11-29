@@ -47,10 +47,16 @@ end)
 -- 2. Document Reader Core Tests
 local reader = require("Ktec.reader")
 
-test("reader: format detection handles PDF, DOCX, MD, and others", function()
+test("reader: format detection handles PDF, DOCX, Images, Videos, MD", function()
     assert_eq(reader.detect_format("docs/manual.pdf"), "pdf", "Should detect pdf")
     assert_eq(reader.detect_format("contract.docx"), "docx", "Should detect docx")
     assert_eq(reader.detect_format("notes.doc"), "docx", "Should detect doc")
+    assert_eq(reader.detect_format("photo.png"), "image", "Should detect png image")
+    assert_eq(reader.detect_format("banner.jpg"), "image", "Should detect jpg image")
+    assert_eq(reader.detect_format("anim.webp"), "image", "Should detect webp image")
+    assert_eq(reader.detect_format("video.mp4"), "video", "Should detect mp4 video")
+    assert_eq(reader.detect_format("movie.mkv"), "video", "Should detect mkv video")
+    assert_eq(reader.detect_format("clip.webm"), "video", "Should detect webm video")
     assert_eq(reader.detect_format("README.md"), "markdown", "Should detect markdown")
     assert_eq(reader.detect_format("script.lua"), nil, "Should return nil for lua")
 end)
@@ -59,6 +65,8 @@ test("reader: setup registers user commands and global keymaps", function()
     reader.setup()
     local cmds = vim.api.nvim_get_commands({})
     assert(cmds.DocReader ~= nil, "DocReader user command must be registered")
+    assert(cmds.ImageViewer ~= nil, "ImageViewer user command must be registered")
+    assert(cmds.VideoViewer ~= nil, "VideoViewer user command must be registered")
     assert(cmds.DocOpenExternal ~= nil, "DocOpenExternal user command must be registered")
 end)
 
@@ -146,7 +154,36 @@ test("reader.pdf: pdftotext extractor presence and graceful error handling", fun
     assert(caught_err ~= nil, "Should report error for non-existent file")
 end)
 
--- 5. DAP Breakpoint Keymap Collision Verification
+-- 5. Image & Video Viewer Backend Tests
+test("reader.image: metadata extractor presence and error handling", function()
+    local img_module = require("Ktec.reader.image")
+    assert(type(img_module.get_metadata) == "function", "image get_metadata function must exist")
+
+    local done = false
+    local caught_err = nil
+    img_module.get_metadata("/tmp/non_existent_image.png", function(err, meta)
+        caught_err = err
+        done = true
+    end)
+    assert(done, "Should complete check for missing image")
+    assert(caught_err ~= nil, "Should report error for non-existent image")
+end)
+
+test("reader.video: ffprobe metadata extractor presence and error handling", function()
+    local video_module = require("Ktec.reader.video")
+    assert(type(video_module.get_metadata) == "function", "video get_metadata function must exist")
+
+    local done = false
+    local caught_err = nil
+    video_module.get_metadata("/tmp/non_existent_video.mp4", function(err, meta)
+        caught_err = err
+        done = true
+    end)
+    assert(done, "Should complete check for missing video")
+    assert(caught_err ~= nil, "Should report error for non-existent video")
+end)
+
+-- 6. DAP Breakpoint Keymap Collision Verification
 test("dap: breakpoint keymap is mapped to <leader>db to protect <leader>b bufferline", function()
     -- Ensure <leader>b is not solely intercepted by a single DAP map
     local normal_maps = vim.api.nvim_get_keymap("n")
