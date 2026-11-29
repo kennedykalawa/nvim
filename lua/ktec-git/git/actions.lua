@@ -127,4 +127,53 @@ function M.pull(remote, branch, cb)
     runner.run(cmd, cb)
 end
 
+--- Fetch updates from all remotes
+--- @param cb function
+function M.fetch(cb)
+    runner.run({ "fetch", "--all", "--prune" }, cb)
+end
+
+--- Cherry pick a commit
+--- @param hash string
+--- @param cb function
+function M.cherry_pick(hash, cb)
+    runner.run({ "cherry-pick", hash }, cb)
+end
+
+--- Revert a commit
+--- @param hash string
+--- @param cb function
+function M.revert(hash, cb)
+    runner.run({ "revert", "--no-edit", hash }, cb)
+end
+
+--- Reset to a target commit
+--- @param hash string
+--- @param mode? string "soft"|"mixed"|"hard"
+--- @param cb function
+function M.reset(hash, mode, cb)
+    if type(mode) == "function" then
+        cb = mode
+        mode = "mixed"
+    end
+    mode = mode or "mixed"
+    runner.run({ "reset", "--" .. mode, hash }, cb)
+end
+
+--- Discard all changes in a given section or repository
+--- @param target string "unstaged"|"untracked"|"all"
+--- @param cb function
+function M.discard_all(target, cb)
+    if target == "untracked" then
+        runner.run({ "clean", "-fd" }, cb)
+    elseif target == "unstaged" then
+        runner.run({ "restore", "." }, cb)
+    else
+        runner.run({ "restore", "." }, function(err)
+            if err then cb(err) return end
+            runner.run({ "clean", "-fd" }, cb)
+        end)
+    end
+end
+
 return M
