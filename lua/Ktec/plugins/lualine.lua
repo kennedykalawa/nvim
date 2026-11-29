@@ -62,6 +62,12 @@ return {
                 },
                 lualine_x = {
                     {
+                        "diagnostics",
+                        sources = { "nvim_diagnostic" },
+                        symbols = { error = " ", warn = " ", info = " ", hint = "󰠠 " },
+                        colored = true,
+                    },
+                    {
                         lazy_status.updates,
                         cond  = lazy_status.has_updates,
                         color = { fg = "#ff9e64" },
