@@ -312,6 +312,39 @@ local function action_unstage()
     end
 end
 
+--- Handle discard action with confirmation
+local function action_discard()
+    if not M.navigator then return end
+    local item = M.navigator.get_current_item()
+    if not item or not item.path then
+        vim.notify("No file selected to discard", vim.log.levels.WARN, { title = "Ktec-Git" })
+        return
+    end
+
+    if item.type == "staged_file" then
+        vim.notify("File is staged. Unstage it first with [u] before discarding.", vim.log.levels.WARN, { title = "Ktec-Git" })
+        return
+    end
+
+    local is_untracked = (item.type == "untracked_file")
+    local prompt = string.format("Discard changes to %s?", item.path)
+
+    vim.ui.select({ "Yes, discard changes", "Cancel" }, {
+        prompt = prompt,
+    }, function(choice)
+        if choice == "Yes, discard changes" then
+            git.actions.discard_file(item.path, is_untracked, function(err)
+                if err then
+                    vim.notify("Discard error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+                else
+                    vim.notify("Discarded: " .. item.path, vim.log.levels.INFO, { title = "Ktec-Git" })
+                    M.refresh()
+                end
+            end)
+        end
+    end)
+end
+
 --- Setup interactive keymaps on the status buffer
 --- @param buf number
 local function setup_keymaps(buf)
@@ -333,6 +366,9 @@ local function setup_keymaps(buf)
             M.refresh()
         end)
     end, { buffer = buf, desc = "Unstage all changes" })
+
+    -- Discard
+    vim.keymap.set("n", "X", action_discard, { buffer = buf, desc = "Discard file changes" })
 end
 
 --- Refresh all dashboard sections from git
