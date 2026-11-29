@@ -33,24 +33,33 @@ local function render_diff(raw_diff, parsed)
 
     local current_line_num = 1
     local hunk_counter = 0
+    local active_diff_file = M.current_file
 
     local lines = vim.split(raw_diff, "\n")
     for _, line in ipairs(lines) do
         local prefix = line:sub(1, 1)
 
-        if line:find("^@@") then
+        if line:find("^diff %-%-git") then
+            local a, b = line:match("^diff %-%-git a/(.-) b/(.-)$")
+            active_diff_file = b or a or M.current_file
+            r:add_line({
+                { text = line, hl = "KtecGitDiffHunk" },
+            }, { type = "meta_header", line = line, file = active_diff_file })
+            current_line_num = current_line_num + 1
+        elseif line:find("^@@") then
             hunk_counter = hunk_counter + 1
             local hunk_start = current_line_num
 
             r:add_line({
                 { text = " " .. line, hl = "KtecGitDiffHeader" },
-            }, { type = "hunk_header", hunk_idx = hunk_counter, header = line })
+            }, { type = "hunk_header", hunk_idx = hunk_counter, header = line, file = active_diff_file })
 
             table.insert(M.hunk_ranges, {
                 start_line = hunk_start,
                 end_line = hunk_start,
                 hunk_idx = hunk_counter,
                 header = line,
+                file = active_diff_file,
             })
             current_line_num = current_line_num + 1
         elseif prefix == "+" and not line:find("^%+%+%+") then
@@ -142,9 +151,117 @@ local function jump_hunk(direction)
     end
 end
 
+--- Build a standard unified diff patch string for a single hunk
+--- @param hunk_range table
+--- @return string? patch, string? file
+local function build_hunk_patch(hunk_range)
+    if not M.buf or not vim.api.nvim_buf_is_valid(M.buf) then return nil end
+    local file = hunk_range.file or M.current_file
+    if not file then return nil end
+
+    local buffer_lines = vim.api.nvim_buf_get_lines(M.buf, hunk_range.start_line - 1, hunk_range.end_line, false)
+    if #buffer_lines == 0 then return nil end
+
+    local patch_lines = {
+        string.format("diff --git a/%s b/%s", file, file),
+        string.format("--- a/%s", file),
+        string.format("+++ b/%s", file),
+    }
+
+    for _, bline in ipairs(buffer_lines) do
+        if bline:find("^ @@") then
+            bline = bline:sub(2)
+        end
+        table.insert(patch_lines, bline)
+    end
+    table.insert(patch_lines, "")
+
+    return table.concat(patch_lines, "\n"), file
+end
+
+--- Apply a patch directly via git apply
+--- @param patch string
+--- @param is_reverse boolean
+--- @param is_cached boolean
+--- @param cb function
+local function apply_patch(patch, is_reverse, is_cached, cb)
+    local root = git.runner.get_root() or vim.uv.cwd()
+    local cmd = { "git", "apply", "--whitespace=nowarn" }
+    if is_cached then
+        table.insert(cmd, "--cached")
+    end
+    if is_reverse then
+        table.insert(cmd, "--reverse")
+    end
+    table.insert(cmd, "-")
+
+    vim.system(cmd, { cwd = root, stdin = patch, text = true }, function(res)
+        vim.schedule(function()
+            if res.code ~= 0 then
+                local err = (res.stderr and #res.stderr > 0) and res.stderr or ("git apply failed with code " .. res.code)
+                cb(vim.trim(err))
+            else
+                cb(nil)
+            end
+        end)
+    end)
+end
+
+--- Stage the hunk under cursor
+local function action_stage_hunk()
+    local hunk_range, hunk_idx = get_current_hunk()
+    if not hunk_range then
+        vim.notify("Cursor is not inside a hunk", vim.log.levels.WARN, { title = "Ktec-Git" })
+        return
+    end
+
+    local patch, file = build_hunk_patch(hunk_range)
+    if not patch then
+        vim.notify("Could not construct patch for hunk", vim.log.levels.ERROR, { title = "Ktec-Git" })
+        return
+    end
+
+    apply_patch(patch, false, true, function(err)
+        if err then
+            vim.notify("Stage hunk error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+        else
+            vim.notify(string.format("Staged hunk #%d in %s", hunk_idx or 1, file or "file"), vim.log.levels.INFO, { title = "Ktec-Git" })
+            M.refresh()
+        end
+    end)
+end
+
+--- Unstage the hunk under cursor
+local function action_unstage_hunk()
+    local hunk_range, hunk_idx = get_current_hunk()
+    if not hunk_range then
+        vim.notify("Cursor is not inside a hunk", vim.log.levels.WARN, { title = "Ktec-Git" })
+        return
+    end
+
+    local patch, file = build_hunk_patch(hunk_range)
+    if not patch then
+        vim.notify("Could not construct patch for hunk", vim.log.levels.ERROR, { title = "Ktec-Git" })
+        return
+    end
+
+    apply_patch(patch, true, true, function(err)
+        if err then
+            vim.notify("Unstage hunk error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+        else
+            vim.notify(string.format("Unstaged hunk #%d in %s", hunk_idx or 1, file or "file"), vim.log.levels.INFO, { title = "Ktec-Git" })
+            M.refresh()
+        end
+    end)
+end
+
 --- Setup interactive keymaps on the diff studio buffer
 --- @param buf number
 local function setup_keymaps(buf)
+    -- Hunk stage / unstage
+    vim.keymap.set("n", "s", action_stage_hunk,   { buffer = buf, desc = "Stage hunk under cursor" })
+    vim.keymap.set("n", "u", action_unstage_hunk, { buffer = buf, desc = "Unstage hunk under cursor" })
+
     -- Hunk navigation
     vim.keymap.set("n", "]h", function() jump_hunk("next") end, { buffer = buf, desc = "Next hunk" })
     vim.keymap.set("n", "[h", function() jump_hunk("prev") end, { buffer = buf, desc = "Previous hunk" })
