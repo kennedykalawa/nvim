@@ -369,6 +369,38 @@ local function setup_keymaps(buf)
 
     -- Discard
     vim.keymap.set("n", "X", action_discard, { buffer = buf, desc = "Discard file changes" })
+
+    -- Push / Pull
+    vim.keymap.set("n", "P", function()
+        vim.notify("Pushing to remote...", vim.log.levels.INFO, { title = "Ktec-Git" })
+        git.actions.push(function(err)
+            if err then
+                vim.notify("Push error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+            else
+                vim.notify("Successfully pushed to remote!", vim.log.levels.INFO, { title = "Ktec-Git" })
+            end
+            M.refresh()
+        end)
+    end, { buffer = buf, desc = "Push to remote" })
+
+    vim.keymap.set("n", "p", function()
+        vim.notify("Pulling from remote (rebase)...", vim.log.levels.INFO, { title = "Ktec-Git" })
+        git.actions.pull(function(err)
+            if err then
+                vim.notify("Pull error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+            else
+                vim.notify("Successfully pulled changes!", vim.log.levels.INFO, { title = "Ktec-Git" })
+            end
+            M.refresh()
+        end)
+    end, { buffer = buf, desc = "Pull from remote" })
+
+    -- Refresh
+    vim.keymap.set("n", "r", function()
+        M.refresh(function()
+            vim.notify("Dashboard refreshed", vim.log.levels.INFO, { title = "Ktec-Git" })
+        end)
+    end, { buffer = buf, desc = "Refresh dashboard" })
 end
 
 --- Refresh all dashboard sections from git
