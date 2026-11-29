@@ -3,6 +3,7 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 
 local blame_backend = require("ktec-git.git.blame")
+local runner        = require("ktec-git.git.runner")
 
 local M = {
     opts = {
@@ -88,7 +89,7 @@ function M.update()
         return
     end
 
-    local lnum = vim.api.nvim_win_get_cursor(0)[1]
+    local lnum = math.max(1, vim.api.nvim_win_get_cursor(0)[1])
 
     -- If line unchanged, don't re-blame
     if buf == M.last_buf and lnum == M.last_lnum then
@@ -140,8 +141,106 @@ function M.get_current_blame(cb)
         return
     end
 
-    local lnum = vim.api.nvim_win_get_cursor(0)[1]
+    local lnum = math.max(1, vim.api.nvim_win_get_cursor(0)[1])
     blame_backend.line(file, lnum, cb)
+end
+
+--- Open floating blame commit inspector card for current line
+function M.inspect()
+    M.get_current_blame(function(err, info)
+        if err or not info then
+            vim.notify("Could not retrieve blame for line: " .. tostring(err), vim.log.levels.WARN, { title = "Ktec-Git" })
+            return
+        end
+
+        local ui_win = require("ktec-git.ui.window")
+        local ui_ren = require("ktec-git.ui.renderer")
+
+        local win, buf = ui_win.create({
+            title = " 󰊢 Git Blame Inspector ",
+            width_ratio = 0.65,
+            height_ratio = 0.55,
+        })
+
+        local r = ui_ren.new(buf)
+
+        if info.is_uncommitted then
+            r:add_line({ { text = " 󰊢 Working Tree Changes (Not committed yet)", hl = "KtecGitUntracked" } })
+            r:add_empty()
+            r:add_line({ { text = " This line has not been committed to the repository yet.", hl = "Normal" } })
+            r:add_line({ { text = " Stage or commit your changes to record history.", hl = "Comment" } })
+            r:add_empty()
+            r:add_line({
+                { text = " [q]", hl = "KtecGitKey" },
+                { text = " Close", hl = "KtecGitAction" },
+            })
+            r:render()
+            vim.keymap.set("n", "q", function() vim.api.nvim_win_close(win, true) end, { buffer = buf })
+            vim.keymap.set("n", "<Esc>", function() vim.api.nvim_win_close(win, true) end, { buffer = buf })
+            return
+        end
+
+        -- Fetch commit details with stat
+        runner.run({ "show", "-s", "--format=%B", "--stat", info.hash }, function(show_err, stdout)
+            if not vim.api.nvim_win_is_valid(win) or not vim.api.nvim_buf_is_valid(buf) then return end
+            r:clear()
+            r:add_line({
+                { text = " Commit: ", hl = "KtecGitHeader" },
+                { text = info.hash, hl = "KtecGitHash" },
+                { text = " (" .. info.short_hash .. ")", hl = "Comment" },
+            })
+            r:add_line({
+                { text = " Author: ", hl = "KtecGitHeader" },
+                { text = info.author, hl = "KtecGitBranch" },
+                { text = " <" .. info.author_mail .. ">", hl = "Comment" },
+            })
+            r:add_line({
+                { text = " Date:   ", hl = "KtecGitHeader" },
+                { text = info.date, hl = "Normal" },
+                { text = " (" .. info.relative_time .. ")", hl = "KtecGitAhead" },
+            })
+            r:add_empty()
+
+            r:add_line({ { text = "─── COMMIT MESSAGE ──────────────────────────────────────", hl = "Comment" } })
+            if stdout then
+                local parts = vim.split(stdout, "\n")
+                for _, line in ipairs(parts) do
+                    if line:find("^%s*%d+%s+files?%s+changed") or line:find("|") then
+                        r:add_line({ { text = "  " .. line, hl = "KtecGitDiffHunk" } })
+                    else
+                        r:add_line({ { text = "  " .. line, hl = "Normal" } })
+                    end
+                end
+            else
+                r:add_line({ { text = "  " .. info.summary, hl = "Normal" } })
+            end
+
+            r:add_empty()
+            r:add_line({
+                { text = " [y]", hl = "KtecGitKey" },
+                { text = " Copy Hash  ", hl = "KtecGitAction" },
+                { text = " [o]", hl = "KtecGitKey" },
+                { text = " Diff Studio  ", hl = "KtecGitAction" },
+                { text = " [q]", hl = "KtecGitKey" },
+                { text = " Close", hl = "KtecGitAction" },
+            })
+            r:render()
+
+            -- Keymaps
+            vim.keymap.set("n", "y", function()
+                vim.fn.setreg("+", info.hash)
+                vim.notify("Copied commit hash: " .. info.short_hash, vim.log.levels.INFO, { title = "Ktec-Git" })
+            end, { buffer = buf, desc = "Copy commit hash" })
+
+            vim.keymap.set("n", "o", function()
+                vim.api.nvim_win_close(win, true)
+                require("ktec-git.views.diff").open(nil, { commit = info.hash })
+            end, { buffer = buf, desc = "Open Diff Studio" })
+
+            vim.keymap.set("n", "q", function() vim.api.nvim_win_close(win, true) end, { buffer = buf })
+            vim.keymap.set("n", "<Esc>", function() vim.api.nvim_win_close(win, true) end, { buffer = buf })
+        end)
+    end)
 end
 
 --- Setup autocmds and configuration
