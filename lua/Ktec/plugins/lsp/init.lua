@@ -194,14 +194,28 @@ return {
         "mfussenegger/nvim-lint",
         event = { "BufReadPre", "BufNewFile" },
         config = function()
-            require("lint").linters_by_ft = {
+            local lint = require("lint")
+            lint.linters_by_ft = {
                 lua = { "luacheck" },
                 javascript = { "eslint_d" },
+                javascriptreact = { "eslint_d" },
+                typescript = { "eslint_d" },
+                typescriptreact = { "eslint_d" },
                 python = { "pylint" },
             }
             vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost", "InsertLeave" }, {
                 callback = function()
-                    require("lint").try_lint()
+                    local ft = vim.bo.filetype
+                    local configured = lint.linters_by_ft[ft] or {}
+                    local executable_linters = {}
+                    for _, name in ipairs(configured) do
+                        if vim.fn.executable(name) == 1 then
+                            table.insert(executable_linters, name)
+                        end
+                    end
+                    if #executable_linters > 0 then
+                        lint.try_lint(executable_linters)
+                    end
                 end,
             })
         end,

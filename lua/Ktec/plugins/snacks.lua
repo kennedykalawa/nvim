@@ -108,15 +108,11 @@ return {
             rename = { enabled = true },
             lazygit = { enabled = true },
             dashboard = {
-                enabled = true,
-                sections = {
-                    { section = "header" },
-                    { section = "keys", gap = 1, padding = 1 },
-                    { section = "startup" },
-                },
+                enabled = false,
             },
             picker = {
                 enabled = true,
+                ui_select = true,
                 matchers = {
                     frecency = true,
                     cwd_bonus = false,
