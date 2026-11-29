@@ -8,17 +8,21 @@ local M = {}
 --- @param cwd? string
 --- @return string? root
 function M.get_root(cwd)
-    if not cwd or cwd == "" then
-        local buf_path = vim.api.nvim_buf_get_name(0)
-        if buf_path and buf_path ~= "" then
-            cwd = vim.fs.dirname(buf_path)
+    local candidate = cwd
+    if not candidate or candidate == "" then
+        if vim.bo.buftype == "" then
+            local buf_path = vim.api.nvim_buf_get_name(0)
+            if buf_path and buf_path ~= "" and not buf_path:find("://") then
+                candidate = vim.fs.dirname(buf_path)
+            end
         end
     end
-    if not cwd or cwd == "" then
-        cwd = vim.uv.cwd()
+
+    if not candidate or candidate == "" or candidate:find("://") or vim.fn.isdirectory(candidate) ~= 1 then
+        candidate = vim.uv.cwd()
     end
 
-    local res = vim.system({ "git", "rev-parse", "--show-toplevel" }, { cwd = cwd, text = true }):wait()
+    local res = vim.system({ "git", "rev-parse", "--show-toplevel" }, { cwd = candidate, text = true }):wait()
     if res.code == 0 and res.stdout then
         return vim.trim(res.stdout)
     end
