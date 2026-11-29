@@ -134,6 +134,82 @@ function M.open(opts)
         M.buf = nil
     end
 
+    --- Execute commit action
+    --- @param should_push boolean
+    local function do_commit(should_push)
+        if not vim.api.nvim_buf_is_valid(buf) then return end
+        local raw_lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+        local content_lines = {}
+        for _, l in ipairs(raw_lines) do
+            if not l:find("^%s*#") then
+                table.insert(content_lines, l)
+            end
+        end
+
+        local message = vim.trim(table.concat(content_lines, "\n"))
+        if message == "" then
+            vim.notify("Commit message cannot be empty!", vim.log.levels.WARN, { title = "Ktec-Git" })
+            return
+        end
+
+        close()
+        git.actions.commit(message, { amend = M.is_amend }, function(err)
+            if err then
+                vim.notify("Commit error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+                return
+            end
+
+            local verb = M.is_amend and "Amended commit" or "Committed"
+            vim.notify(verb .. " successfully!", vim.log.levels.INFO, { title = "Ktec-Git" })
+
+            if should_push then
+                vim.notify("Pushing to remote...", vim.log.levels.INFO, { title = "Ktec-Git" })
+                git.actions.push(function(err_p)
+                    if err_p then
+                        vim.notify("Push error: " .. err_p, vim.log.levels.ERROR, { title = "Ktec-Git" })
+                    else
+                        vim.notify("Successfully pushed to remote!", vim.log.levels.INFO, { title = "Ktec-Git" })
+                    end
+                    if M.on_commit then M.on_commit() end
+                end)
+            else
+                if M.on_commit then M.on_commit() end
+            end
+        end)
+    end
+
+    --- Toggle amend mode
+    local function toggle_amend()
+        M.is_amend = not M.is_amend
+        if M.is_amend then
+            git.runner.run({ "log", "-1", "--pretty=%B" }, function(err, stdout)
+                if not err and stdout and vim.api.nvim_buf_is_valid(buf) then
+                    local last_msg = vim.split(vim.trim(stdout), "\n")
+                    vim.api.nvim_buf_set_lines(buf, 0, -1, false, last_msg)
+                    update_char_guard(buf)
+                end
+            end)
+            vim.api.nvim_win_set_config(win, { title = "  Ktec-Git • Amend Commit  " })
+            vim.notify("Amend mode: ON", vim.log.levels.INFO, { title = "Ktec-Git" })
+        else
+            vim.api.nvim_win_set_config(win, { title = "  Ktec-Git • Commit  " })
+            vim.notify("Amend mode: OFF", vim.log.levels.INFO, { title = "Ktec-Git" })
+        end
+    end
+
+    -- Bind commit and amend keys
+    vim.keymap.set({ "n", "i" }, "<C-s>", function() do_commit(false) end, { buffer = buf, desc = "Commit changes" })
+    vim.keymap.set({ "n", "i" }, "<C-p>", function() do_commit(true) end,  { buffer = buf, desc = "Commit and push" })
+    vim.keymap.set({ "n", "i" }, "<C-a>", toggle_amend,                   { buffer = buf, desc = "Toggle amend mode" })
+
+    -- Buffer-local write overrides
+    vim.api.nvim_create_autocmd("BufWriteCmd", {
+        buffer = buf,
+        callback = function()
+            do_commit(false)
+        end,
+    })
+
     vim.keymap.set("n", "q", close, { buffer = buf, silent = true, desc = "Cancel commit" })
     vim.keymap.set("n", "<Esc>", close, { buffer = buf, silent = true, desc = "Cancel commit" })
 end
