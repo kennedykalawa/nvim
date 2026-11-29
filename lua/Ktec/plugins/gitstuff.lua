@@ -1,51 +1,207 @@
-return {
-    {
-        "tpope/vim-fugitive",
-        config = function()
-            vim.keymap.set("n", "<leader>gg", vim.cmd.Git, { desc = "Fugitive" })
+-- ─────────────────────────────────────────────────────────────────────────────
+-- Supercharged Git Suite (VS Code & GitLens Killer)
+-- ─────────────────────────────────────────────────────────────────────────────
 
-            local group = vim.api.nvim_create_augroup("myFugitive", {})
-            vim.api.nvim_create_autocmd("BufWinEnter", {
-                group = group,
-                pattern = "*",
-                callback = function()
-                    if vim.bo.ft ~= "fugitive" then return end
-                    local bufnr = vim.api.nvim_get_current_buf()
-                    local o = { buffer = bufnr, remap = false }
-                    -- Use <leader>gP (capital P) for push to avoid conflict with picker <leader>p
-                    vim.keymap.set("n", "<leader>gP", function() vim.cmd.Git("push") end, o)
-                    vim.keymap.set("n", "<leader>gpl", function() vim.cmd.Git({ "pull", "--rebase" }) end, o)
-                    vim.keymap.set("n", "<leader>gt", ":Git push -u origin ", o)
-                end,
-            })
-        end,
-    },
+return {
+    -- ─── 1. Gitsigns: Hunk actions, inline diffs, & GitLens-style blame ─────
     {
         "lewis6991/gitsigns.nvim",
         event = { "BufReadPre", "BufNewFile" },
         opts = {
+            signs = {
+                add          = { text = "▎" },
+                change       = { text = "▎" },
+                delete       = { text = "" },
+                topdelete    = { text = "▔" },
+                changedelete = { text = "▎" },
+                untracked    = { text = "┆" },
+            },
+            signs_staged = {
+                add          = { text = "▎" },
+                change       = { text = "▎" },
+                delete       = { text = "" },
+                topdelete    = { text = "▔" },
+                changedelete = { text = "▎" },
+            },
+            -- GitLens-style subtle inline blame on the active line
+            current_line_blame = true,
+            current_line_blame_opts = {
+                virt_text = true,
+                virt_text_pos = "eol",
+                delay = 350,
+                ignore_whitespace = false,
+            },
+            current_line_blame_formatter = "   󰊢 <author> • <author_time:%Y-%m-%d> • <summary>",
+            preview_config = {
+                border = "rounded",
+                style = "minimal",
+                relative = "cursor",
+                row = 0,
+                col = 1,
+            },
             on_attach = function(bufnr)
                 local gs = package.loaded.gitsigns
                 local function map(mode, l, r, desc)
                     vim.keymap.set(mode, l, r, { buffer = bufnr, desc = desc })
                 end
 
-                map("n", "]h", gs.next_hunk,     "Next hunk")
-                map("n", "[h", gs.prev_hunk,     "Prev hunk")
-                map("n", "<leader>ghs", gs.stage_hunk,  "Stage hunk")
-                map("n", "<leader>ghr", gs.reset_hunk,  "Reset hunk")
-                map("v", "<leader>ghs", function() gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") }) end, "Stage hunk")
-                map("v", "<leader>ghr", function() gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") }) end, "Reset hunk")
-                map("n", "<leader>ghS", gs.stage_buffer,          "Stage buffer")
-                map("n", "<leader>ghR", gs.reset_buffer,          "Reset buffer")
-                map("n", "<leader>ghu", gs.undo_stage_hunk,       "Undo stage hunk")
-                map("n", "<leader>ghp", gs.preview_hunk,          "Preview hunk")
-                map("n", "<leader>ghb", function() gs.blame_line({ full = true }) end, "Blame line")
-                map("n", "<leader>ghB", gs.toggle_current_line_blame, "Toggle blame")
-                map("n", "<leader>ghd", gs.diffthis,              "Diff this")
-                map("n", "<leader>ghD", function() gs.diffthis("~") end, "Diff this ~")
-                map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", "Select hunk")
+                -- Hunk Navigation (VS Code / GitLens style)
+                map("n", "]h", function()
+                    if vim.wo.diff then return "]h" end
+                    vim.schedule(function() gs.next_hunk() end)
+                    return "<Ignore>"
+                end, "Next hunk")
+                map("n", "[h", function()
+                    if vim.wo.diff then return "[h" end
+                    vim.schedule(function() gs.prev_hunk() end)
+                    return "<Ignore>"
+                end, "Prev hunk")
+
+                -- Hunk Staging / Resetting (instant, no panel needed)
+                map({ "n", "v" }, "<leader>ghs", ":Gitsigns stage_hunk<CR>", "Stage hunk/selection")
+                map({ "n", "v" }, "<leader>ghr", ":Gitsigns reset_hunk<CR>", "Reset hunk/selection")
+                map("n", "<leader>ghS", gs.stage_buffer, "Stage buffer")
+                map("n", "<leader>ghR", gs.reset_buffer, "Reset buffer")
+                map("n", "<leader>ghu", gs.undo_stage_hunk, "Undo stage hunk")
+
+                -- Previews & VS Code-like Inline Diffs
+                map("n", "<leader>ghp", gs.preview_hunk, "Preview hunk (popup)")
+                map("n", "<leader>ghi", gs.preview_hunk_inline, "Preview hunk (inline)")
+                map("n", "<leader>ghd", gs.toggle_deleted, "Toggle deleted lines (inline)")
+                map("n", "<leader>ghw", gs.toggle_word_diff, "Toggle word diff")
+
+                -- Blame
+                map("n", "<leader>ghb", function() gs.blame_line({ full = true }) end, "Blame commit info (popup)")
+                map("n", "<leader>ghB", gs.toggle_current_line_blame, "Toggle inline blame ghost text")
+
+                -- Diffing
+                map("n", "<leader>ghD", gs.diffthis, "Diff buffer vs index")
+                map("n", "<leader>ght", function() gs.diffthis("~") end, "Diff buffer vs last commit")
+
+                -- Text Object: 'ih' (e.g. `dih` delete hunk, `yih` yank hunk)
+                map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", "Inner hunk")
             end,
+        },
+    },
+
+    -- ─── 2. Diffview: Professional 2-way & 3-way Diff & History Studio ──────
+    {
+        "sindrets/diffview.nvim",
+        cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewToggleFiles", "DiffviewFocusFiles", "DiffviewFileHistory" },
+        keys = {
+            {
+                "<leader>gd",
+                function()
+                    if next(require("diffview.lib").views) == nil then
+                        vim.cmd("DiffviewOpen")
+                    else
+                        vim.cmd("DiffviewClose")
+                    end
+                end,
+                desc = "Toggle Diffview (side-by-side)",
+            },
+            { "<leader>gfh", "<cmd>DiffviewFileHistory %<CR>", desc = "File history (diffview)" },
+            { "<leader>gH",  "<cmd>DiffviewFileHistory<CR>",   desc = "Branch / Repo history" },
+        },
+        opts = {
+            enhanced_diff_hl = true,
+            view = {
+                default      = { layout = "diff2_horizontal" },
+                file_history = { layout = "diff2_horizontal" },
+            },
+        },
+    },
+
+    -- ─── 3. Neogit: Magit-style Git Command Center ──────────────────────────
+    {
+        "NeogitOrg/neogit",
+        cmd = "Neogit",
+        dependencies = { "nvim-lua/plenary.nvim", "sindrets/diffview.nvim" },
+        keys = {
+            { "<leader>gn", "<cmd>Neogit<CR>", desc = "Neogit (Magit status)" },
+        },
+        opts = {
+            integrations = { diffview = true },
+            graph_style  = "unicode",
+        },
+    },
+
+    -- ─── 4. Git-Conflict: Visual 3-Way Merge Conflict Resolver ──────────────
+    {
+        "akinsho/git-conflict.nvim",
+        event = "BufReadPre",
+        version = "*",
+        opts = {
+            default_mappings = true,
+            default_commands = true,
+            disable_diagnostics = false,
+            list_opener = "copen",
+            highlights = {
+                incoming = "DiffAdd",
+                current  = "DiffText",
+            },
+        },
+        keys = {
+            { "<leader>gco", "<cmd>GitConflictChooseOurs<CR>",   desc = "Conflict: Choose Ours" },
+            { "<leader>gct", "<cmd>GitConflictChooseTheirs<CR>", desc = "Conflict: Choose Theirs" },
+            { "<leader>gcb", "<cmd>GitConflictChooseBoth<CR>",   desc = "Conflict: Choose Both" },
+            { "<leader>gc0", "<cmd>GitConflictChooseNone<CR>",   desc = "Conflict: Choose None" },
+            { "<leader>gcn", "<cmd>GitConflictNextConflict<CR>", desc = "Conflict: Next conflict" },
+            { "<leader>gcp", "<cmd>GitConflictPrevConflict<CR>", desc = "Conflict: Prev conflict" },
+            { "<leader>gcq", "<cmd>GitConflictListQf<CR>",       desc = "Conflict: List in quickfix" },
+        },
+    },
+
+    -- ─── 5. Fugitive: Fast command-line Git integration ─────────────────────
+    {
+        "tpope/vim-fugitive",
+        cmd = { "Git", "G", "Gdiffsplit", "Gvdiffsplit", "Gread", "Gwrite", "Ggrep" },
+        keys = {
+            { "<leader>gP",  function() vim.cmd("Git push") end,           desc = "Git push" },
+            { "<leader>gpl", function() vim.cmd("Git pull --rebase") end,  desc = "Git pull (rebase)" },
+            { "<leader>gt",  ":Git push -u origin ",                       desc = "Git push upstream..." },
+        },
+    },
+
+    -- ─── 6. Snacks Git: LazyGit, Remote Links, & Fuzzy Git Pickers ──────────
+    {
+        "folke/snacks.nvim",
+        optional = true,
+        keys = {
+            -- LazyGit Full TUI (The ultimate terminal Git client)
+            { "<leader>gg",  function() require("snacks").lazygit() end,               desc = "LazyGit" },
+            { "<leader>lg",  function() require("snacks").lazygit() end,               desc = "LazyGit" },
+            { "<leader>gl",  function() require("snacks").lazygit.log() end,           desc = "LazyGit commits log" },
+            { "<leader>gfl", function() require("snacks").lazygit.log_file() end,      desc = "LazyGit current file log" },
+
+            -- GitLens remote links (open / copy GitHub / GitLab permalinks)
+            {
+                "<leader>go",
+                function() require("snacks").gitbrowse() end,
+                mode = { "n", "v" },
+                desc = "Open on GitHub / GitLab (remote)",
+            },
+            {
+                "<leader>gy",
+                function()
+                    require("snacks").gitbrowse({
+                        open = function(url)
+                            vim.fn.setreg("+", url)
+                            vim.notify("Copied permalink: " .. url, vim.log.levels.INFO, { title = "Git Remote" })
+                        end,
+                    })
+                end,
+                mode = { "n", "v" },
+                desc = "Copy GitHub / GitLab permalink",
+            },
+
+            -- Snacks Git Pickers (Fuzzy search with instant live diff preview)
+            { "<leader>gb",  function() require("snacks").picker.git_branches({ layout = "select" }) end, desc = "Git branches (switch/create)" },
+            { "<leader>gbr", function() require("snacks").picker.git_branches({ layout = "select" }) end, desc = "Git branches (alias)" },
+            { "<leader>gc",  function() require("snacks").picker.git_log() end,                            desc = "Git commit history (picker)" },
+            { "<leader>gs",  function() require("snacks").picker.git_status() end,                         desc = "Git status (interactive stage)" },
+            { "<leader>gL",  function() require("snacks").picker.git_log_line() end,                       desc = "Line history (GitLens)" },
+            { "<leader>gf",  function() require("snacks").picker.git_log_file() end,                       desc = "File commit history" },
         },
     },
 }

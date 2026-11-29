@@ -233,35 +233,61 @@ Commands are also available:
 | `:AiReview` | Review the current file |
 | `:AiExplainError` | Explain diagnostic/current line |
 
-## Git
+## Git (Supercharged Suite)
 
+### Quick Controls & GUIs
 | Key | Action |
 | --- | --- |
-| `<leader>gg` | Fugitive |
-| `<leader>gP` | Git push |
-| `<leader>gpl` | Git pull with rebase |
+| `<leader>gg` | LazyGit (Floating full Git TUI) |
+| `<leader>gn` | Neogit (Magit-style Git control center) |
+| `<leader>gd` | Toggle Diffview (side-by-side split diff with file tree) |
+| `<leader>gfh` | Diffview file history for current file |
+| `<leader>gH` | Diffview repo / branch history |
+| `<leader>go` | Open current line/selection on GitHub/GitLab (browser) |
+| `<leader>gy` | Copy GitHub/GitLab permalink to clipboard |
+| `<leader>gP` | Git push (Fugitive) |
+| `<leader>gpl` | Git pull with rebase (Fugitive) |
 | `<leader>gt` | Start upstream push command |
-| `<leader>lg` | Lazygit |
-| `<leader>gl` | Lazygit log |
-| `<leader>gfl` | Lazygit file log |
-| `<leader>gbr` | Git branches |
-| `<leader>gc` | Git commits |
-| `<leader>gs` | Git status |
-| `<leader>gdo` | Diffview open |
-| `<leader>gdc` | Diffview close |
-| `<leader>gdh` | Current file history |
-| `<leader>gdH` | Repository file history |
-| `<leader>gn` | Neogit |
-| `<leader>ghs` | Stage hunk |
-| `<leader>ghr` | Reset hunk |
-| `<leader>ghS` | Stage buffer |
-| `<leader>ghR` | Reset buffer |
-| `<leader>ghu` | Undo staged hunk |
-| `<leader>ghp` | Preview hunk |
-| `<leader>ghb` | Blame line |
-| `<leader>ghB` | Toggle line blame |
-| `<leader>ghd` | Diff this |
-| `<leader>ghD` | Diff this against previous |
+
+### Hunks, Inline Diffs & Blame (`<leader>gh`)
+| Key | Action |
+| --- | --- |
+| `]h` / `[h` | Next / previous change hunk |
+| `<leader>ghs` | Stage hunk (or visual selection) |
+| `<leader>ghr` | Reset hunk (or visual selection) |
+| `<leader>ghS` | Stage entire buffer |
+| `<leader>ghR` | Reset entire buffer |
+| `<leader>ghu` | Undo last staged hunk |
+| `<leader>ghp` | Preview hunk in popup card |
+| `<leader>ghi` | Preview hunk inline in buffer |
+| `<leader>ghd` | Toggle deleted lines inline (virtual lines) |
+| `<leader>ghw` | Toggle word diff (character-level diff) |
+| `<leader>ghb` | Blame commit info for line (rich popup) |
+| `<leader>ghB` | Toggle inline blame ghost text |
+| `<leader>ghD` | Diff buffer against index |
+| `<leader>ght` | Diff buffer against last commit |
+| `ih` (text object) | Inner hunk (e.g., `dih` delete hunk, `yih` yank hunk) |
+
+### 3-Way Merge Conflicts (`<leader>gc`)
+| Key | Action |
+| --- | --- |
+| `<leader>gco` | Choose Ours |
+| `<leader>gct` | Choose Theirs |
+| `<leader>gcb` | Choose Both |
+| `<leader>gc0` | Choose None |
+| `<leader>gcn` | Jump to next conflict |
+| `<leader>gcp` | Jump to previous conflict |
+| `<leader>gcq` | List all merge conflicts in quickfix |
+
+### Pickers & Search
+| Key | Action |
+| --- | --- |
+| `<leader>gb` | Git branches (switch / create) |
+| `<leader>gs` | Git status (interactive diff & stage) |
+| `<leader>gc` | Git commit log (search commits with diffs) |
+| `<leader>gf` | Git file log (commits touching current file) |
+| `<leader>gL` | Git line history (search commits touching current line) |
+
 
 ## Harpoon
 
