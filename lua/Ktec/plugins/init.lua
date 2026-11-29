@@ -32,10 +32,10 @@ return {
                 { "<leader>v",  group = "preview" },
                 { "<leader>w",  group = "workspace/session" },
                 { "<leader>c",  group = "code/ai" },
-                { "<leader>d",  group = "debug/delete" },
+                { "<leader>d",  group = "debug" },
                 { "<leader>b",  group = "buffer" },
-                { "<leader>db", group = "database" },
-                },
+                { "<leader>du", group = "database ui" },
+            },
         },
         keys = {
             { "<leader>?", function() require("which-key").show({ global = false }) end, desc = "Buffer Keymaps (which-key)" },
