@@ -161,6 +161,101 @@ local function render_dashboard(status, commits, stashes)
     r:render()
 end
 
+--- Handle staging action for current item or selection
+local function action_stage()
+    if not M.navigator then return end
+    local items = M.navigator.get_selected_range()
+
+    if #items == 0 then
+        local cur_item = M.navigator.get_current_item()
+        if cur_item and (cur_item.type == "unstaged_header" or cur_item.type == "untracked_header") then
+            git.actions.stage_all(function(err)
+                if err then vim.notify("Stage error: " .. err, vim.log.levels.ERROR) end
+                M.refresh()
+            end)
+            return
+        end
+        return
+    end
+
+    local remaining = #items
+    for _, item in ipairs(items) do
+        if item.path and (item.type == "unstaged_file" or item.type == "untracked_file") then
+            git.actions.stage_file(item.path, function(err)
+                remaining = remaining - 1
+                if err then vim.notify("Stage failed: " .. err, vim.log.levels.ERROR) end
+                if remaining <= 0 then
+                    M.refresh()
+                end
+            end)
+        else
+            remaining = remaining - 1
+            if remaining <= 0 then
+                M.refresh()
+            end
+        end
+    end
+end
+
+--- Handle unstaging action for current item or selection
+local function action_unstage()
+    if not M.navigator then return end
+    local items = M.navigator.get_selected_range()
+
+    if #items == 0 then
+        local cur_item = M.navigator.get_current_item()
+        if cur_item and cur_item.type == "staged_header" then
+            git.actions.unstage_all(function(err)
+                if err then vim.notify("Unstage error: " .. err, vim.log.levels.ERROR) end
+                M.refresh()
+            end)
+            return
+        end
+        return
+    end
+
+    local remaining = #items
+    for _, item in ipairs(items) do
+        if item.path and item.type == "staged_file" then
+            git.actions.unstage_file(item.path, function(err)
+                remaining = remaining - 1
+                if err then vim.notify("Unstage failed: " .. err, vim.log.levels.ERROR) end
+                if remaining <= 0 then
+                    M.refresh()
+                end
+            end)
+        else
+            remaining = remaining - 1
+            if remaining <= 0 then
+                M.refresh()
+            end
+        end
+    end
+end
+
+--- Setup interactive keymaps on the status buffer
+--- @param buf number
+local function setup_keymaps(buf)
+    -- Stage / Unstage
+    vim.keymap.set({ "n", "v" }, "s", action_stage,   { buffer = buf, desc = "Stage file / selection" })
+    vim.keymap.set({ "n", "v" }, "u", action_unstage, { buffer = buf, desc = "Unstage file / selection" })
+
+    -- Stage All / Unstage All
+    vim.keymap.set("n", "a", function()
+        git.actions.stage_all(function(err)
+            if err then vim.notify("Stage all error: " .. err, vim.log.levels.ERROR) end
+            M.refresh()
+        end)
+    end, { buffer = buf, desc = "Stage all changes" })
+
+    vim.keymap.set("n", "U", function()
+        git.actions.unstage_all(function(err)
+            if err then vim.notify("Unstage all error: " .. err, vim.log.levels.ERROR) end
+            M.refresh()
+        end)
+    end, { buffer = buf, desc = "Unstage all changes" })
+end
+
 --- Refresh all dashboard sections from git
 --- @param cb? function
 function M.refresh(cb)
@@ -207,6 +302,7 @@ function M.open()
 
     -- Attach navigation
     M.navigator = ui.navigator.attach(layout.left_win, layout.left_buf, M.left_renderer)
+    setup_keymaps(layout.left_buf)
 
     M.refresh()
 end
