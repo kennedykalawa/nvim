@@ -207,6 +207,107 @@ local function apply_patch(patch, is_reverse, is_cached, cb)
     end)
 end
 
+--- Build a surgical patch for visually selected lines within a hunk
+--- @param start_l number
+--- @param end_l number
+--- @param hunk_range table
+--- @return string? patch, string? file
+local function build_partial_line_patch(start_l, end_l, hunk_range)
+    local file = hunk_range.file or M.current_file
+    if not file then return nil end
+
+    local header_line = vim.api.nvim_buf_get_lines(M.buf, hunk_range.start_line - 1, hunk_range.start_line, false)[1] or ""
+    if header_line:find("^ @@") then header_line = header_line:sub(2) end
+
+    local old_start, old_count, new_start, new_count = header_line:match("^@@ %-(%d+),?(%d*) %+(%d+),?(%d*) @@")
+    if not old_start or not new_start then return nil end
+
+    old_start = tonumber(old_start)
+    old_count = tonumber(old_count) or 1
+    new_start = tonumber(new_start)
+    new_count = tonumber(new_count) or 1
+
+    local buffer_lines = vim.api.nvim_buf_get_lines(M.buf, hunk_range.start_line, hunk_range.end_line, false)
+
+    local patch_body = {}
+    local final_old_count = 0
+    local final_new_count = 0
+
+    for idx, line in ipairs(buffer_lines) do
+        local abs_line = hunk_range.start_line + idx
+        local prefix = line:sub(1, 1)
+        local is_selected = (abs_line >= start_l and abs_line <= end_l)
+
+        if is_selected then
+            if prefix == "+" then
+                table.insert(patch_body, line)
+                final_new_count = final_new_count + 1
+            elseif prefix == "-" then
+                table.insert(patch_body, line)
+                final_old_count = final_old_count + 1
+            else
+                table.insert(patch_body, line)
+                final_old_count = final_old_count + 1
+                final_new_count = final_new_count + 1
+            end
+        else
+            if prefix == "-" then
+                table.insert(patch_body, " " .. line:sub(2))
+                final_old_count = final_old_count + 1
+                final_new_count = final_new_count + 1
+            elseif prefix == " " then
+                table.insert(patch_body, line)
+                final_old_count = final_old_count + 1
+                final_new_count = final_new_count + 1
+            end
+        end
+    end
+
+    local new_header = string.format("@@ -%d,%d +%d,%d @@", old_start, final_old_count, new_start, final_new_count)
+    local patch_lines = {
+        string.format("diff --git a/%s b/%s", file, file),
+        string.format("--- a/%s", file),
+        string.format("+++ b/%s", file),
+        new_header,
+    }
+    for _, l in ipairs(patch_body) do
+        table.insert(patch_lines, l)
+    end
+    table.insert(patch_lines, "")
+
+    return table.concat(patch_lines, "\n"), file
+end
+
+--- Handle staging visually selected lines
+local function action_stage_visual_lines()
+    local vstart = vim.fn.getpos("v")[2]
+    local vend = vim.fn.getpos(".")[2]
+    if vstart > vend then vstart, vend = vend, vstart end
+
+    local hunk_range = get_current_hunk()
+    if not hunk_range then
+        vim.notify("Selection is not inside a recognized hunk", vim.log.levels.WARN, { title = "Ktec-Git" })
+        return
+    end
+
+    local patch, file = build_partial_line_patch(vstart, vend, hunk_range)
+    if not patch then
+        vim.notify("Could not build partial line patch", vim.log.levels.ERROR, { title = "Ktec-Git" })
+        return
+    end
+
+    apply_patch(patch, false, true, function(err)
+        if err then
+            vim.notify("Partial stage error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+        else
+            vim.notify(string.format("Staged selected lines in %s", file or "file"), vim.log.levels.INFO, { title = "Ktec-Git" })
+            -- Exit visual mode
+            vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "n", true)
+            M.refresh()
+        end
+    end)
+end
+
 --- Stage the hunk under cursor
 local function action_stage_hunk()
     local hunk_range, hunk_idx = get_current_hunk()
@@ -261,6 +362,7 @@ local function setup_keymaps(buf)
     -- Hunk stage / unstage
     vim.keymap.set("n", "s", action_stage_hunk,   { buffer = buf, desc = "Stage hunk under cursor" })
     vim.keymap.set("n", "u", action_unstage_hunk, { buffer = buf, desc = "Unstage hunk under cursor" })
+    vim.keymap.set("v", "s", action_stage_visual_lines, { buffer = buf, desc = "Stage visually selected lines" })
 
     -- Hunk navigation
     vim.keymap.set("n", "]h", function() jump_hunk("next") end, { buffer = buf, desc = "Next hunk" })
