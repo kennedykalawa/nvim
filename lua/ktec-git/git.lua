@@ -9,6 +9,7 @@ local stash   = require("ktec-git.git.stash")
 local log     = require("ktec-git.git.log")
 local diff    = require("ktec-git.git.diff")
 local actions = require("ktec-git.git.actions")
+local blame   = require("ktec-git.git.blame")
 
 local M = {
     runner  = runner,
@@ -18,6 +19,7 @@ local M = {
     log     = log,
     diff    = diff,
     actions = actions,
+    blame   = blame,
 }
 
 return M
