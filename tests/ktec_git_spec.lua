@@ -127,6 +127,7 @@ local function run_tests()
         "KtecGitDiff",
         "KtecGitCommit",
         "KtecGitBranch",
+        "KtecGitGraph",
         "KtecGitBlame",
         "KtecGitBlameToggle",
         "KtecGitBrowse",

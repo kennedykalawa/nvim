@@ -244,8 +244,9 @@ Commands are also available:
 | :--- | :--- |
 | `<leader>gg` | **Ktec-Git Dashboard** (Dual-pane staging & live diff preview) |
 | `<leader>gd` | **Ktec-Git Diff Studio** (Single-hunk & visual line staging, word diff) |
-| `<leader>gc` | **Conventional Commit Assistant** (Type selection, 50/72 char guard, amend) |
+| `<leader>gc` | **Manual Commit Assistant** (Direct editing, `<C-s>` / `<C-c><C-c>` save, `<C-a>` amend) |
 | `<leader>gb` | **Branch & Remote Manager** (Checkout, new, delete, merge, rename) |
+| `<leader>gG` or `G` | **Visual Git Graph Studio** (Branch topology, live patch preview, cherry-pick, revert, reset) |
 | `<leader>ghb` | **Git Blame Inspector Card** (Floating card with full commit body & stats) |
 | `<leader>ghB` | **Toggle Inline Ghost Blame** (Real-time debounced EOL virtual text) |
 | `<leader>gy` | **Copy GitHub / GitLab Permalink** for active line/selection |

@@ -143,3 +143,6 @@ vim.keymap.set("n", "<C-Up>",    "<cmd>resize +2<CR>",          { desc = "Resize
 vim.keymap.set("n", "<C-Down>",  "<cmd>resize -2<CR>",          { desc = "Resize down" })
 vim.keymap.set("n", "<C-Left>",  "<cmd>vertical resize -2<CR>", { desc = "Resize left" })
 vim.keymap.set("n", "<C-Right>", "<cmd>vertical resize +2<CR>", { desc = "Resize right" })
+
+-- Terminal & GUI dynamic font scaling
+require("Ktec.utils.font").setup()
