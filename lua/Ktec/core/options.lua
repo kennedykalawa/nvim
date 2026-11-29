@@ -70,7 +70,7 @@ vim.opt.undofile = true
 vim.opt.inccommand = "split"
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
-vim.opt.hlsearch = false
+vim.opt.hlsearch = true
 
 -- UI
 vim.opt.background = "dark"
