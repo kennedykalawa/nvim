@@ -55,6 +55,7 @@ return {
                 enabled = true,
             },
             input = { enabled = true },
+            scroll = { enabled = true },
             quickfile = {
                 enabled = true,
                 exclude = { "latex" },
