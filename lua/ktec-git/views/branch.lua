@@ -89,6 +89,90 @@ local function render_branches(branch_data)
     r:render()
 end
 
+--- Handle checking out the selected branch
+local function action_checkout()
+    if not M.navigator then return end
+    local item = M.navigator.get_current_item()
+    if not item or not item.name then
+        vim.notify("No branch selected", vim.log.levels.WARN, { title = "Ktec-Git" })
+        return
+    end
+
+    if item.is_current then
+        vim.notify("Already on branch: " .. item.name, vim.log.levels.INFO, { title = "Ktec-Git" })
+        return
+    end
+
+    git.branch.checkout(item.name, function(err)
+        if err then
+            vim.notify("Checkout error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+        else
+            vim.notify("Switched to branch: " .. item.name, vim.log.levels.INFO, { title = "Ktec-Git" })
+            if M.win and vim.api.nvim_win_is_valid(M.win) then
+                vim.api.nvim_win_close(M.win, true)
+            end
+        end
+    end)
+end
+
+--- Handle creating a new branch
+local function action_create()
+    vim.ui.input({ prompt = "New branch name: " }, function(name)
+        if not name or vim.trim(name) == "" then return end
+        name = vim.trim(name)
+
+        git.branch.create(name, nil, function(err)
+            if err then
+                vim.notify("Create branch error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+            else
+                vim.notify("Created and checked out: " .. name, vim.log.levels.INFO, { title = "Ktec-Git" })
+                if M.win and vim.api.nvim_win_is_valid(M.win) then
+                    vim.api.nvim_win_close(M.win, true)
+                end
+            end
+        end)
+    end)
+end
+
+--- Handle deleting a local branch
+--- @param force boolean
+local function action_delete(force)
+    if not M.navigator then return end
+    local item = M.navigator.get_current_item()
+    if not item or not item.name or item.type ~= "local_branch" then
+        vim.notify("Select a local branch to delete", vim.log.levels.WARN, { title = "Ktec-Git" })
+        return
+    end
+
+    if item.is_current then
+        vim.notify("Cannot delete currently checked out branch!", vim.log.levels.ERROR, { title = "Ktec-Git" })
+        return
+    end
+
+    local prompt = string.format("%sDelete branch '%s'?", force and "FORCE " or "", item.name)
+    vim.ui.select({ "Yes, delete branch", "Cancel" }, { prompt = prompt }, function(choice)
+        if choice == "Yes, delete branch" then
+            git.branch.delete(item.name, force, function(err)
+                if err then
+                    vim.notify("Delete branch error: " .. err, vim.log.levels.ERROR, { title = "Ktec-Git" })
+                else
+                    vim.notify("Deleted branch: " .. item.name, vim.log.levels.INFO, { title = "Ktec-Git" })
+                    M.refresh()
+                end
+            end)
+        end
+    end)
+end
+
+--- Setup keymaps on branch manager buffer
+--- @param buf number
+local function setup_keymaps(buf)
+    vim.keymap.set("n", "<CR>", action_checkout, { buffer = buf, desc = "Checkout branch" })
+    vim.keymap.set("n", "n",    action_create,   { buffer = buf, desc = "Create new branch" })
+    vim.keymap.set("n", "d",    function() action_delete(false) end, { buffer = buf, desc = "Delete branch" })
+    vim.keymap.set("n", "D",    function() action_delete(true) end,  { buffer = buf, desc = "Force delete branch" })
+end
+
 --- Refresh the branch manager buffer
 --- @param cb? function
 function M.refresh(cb)
@@ -127,6 +211,7 @@ function M.open(opts)
     M.buf = buf
     M.renderer = ui.renderer.new(buf)
     M.navigator = ui.navigator.attach(win, buf, M.renderer)
+    setup_keymaps(buf)
 
     M.refresh()
 end
