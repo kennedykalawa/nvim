@@ -74,4 +74,29 @@ function M.open_external(filepath)
     end
 end
 
+--- Read and display document into buffer
+--- @param buf number
+--- @param filepath string
+function M.read_document(buf, filepath)
+    local fmt = M.detect_format(filepath)
+    if fmt == "pdf" then
+        require("Ktec.plugins.reader.pdf").load_into_buffer(buf, filepath)
+    elseif fmt == "docx" then
+        require("Ktec.plugins.reader.docx").load_into_buffer(buf, filepath)
+    end
+end
+
+--- Setup automatic BufReadCmd hooks for document formats
+function M.setup()
+    local augroup = vim.api.nvim_create_augroup("KtecDocumentReader", { clear = true })
+
+    vim.api.nvim_create_autocmd({ "BufReadCmd" }, {
+        group = augroup,
+        pattern = { "*.pdf", "*.docx", "*.doc" },
+        callback = function(args)
+            M.read_document(args.buf, args.file)
+        end,
+    })
+end
+
 return M
