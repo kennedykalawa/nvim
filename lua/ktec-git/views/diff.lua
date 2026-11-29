@@ -100,6 +100,65 @@ local function render_diff(raw_diff, parsed)
     r:render()
 end
 
+--- Find the hunk range currently encompassing the cursor
+--- @return table? hunk_range, number? hunk_idx
+local function get_current_hunk()
+    if not M.win or not vim.api.nvim_win_is_valid(M.win) then return nil end
+    local cur_line = vim.api.nvim_win_get_cursor(M.win)[1]
+
+    for _, range in ipairs(M.hunk_ranges) do
+        if cur_line >= range.start_line and cur_line <= range.end_line then
+            return range, range.hunk_idx
+        end
+    end
+    return nil
+end
+
+--- Jump to next or previous hunk header
+--- @param direction "next"|"prev"
+local function jump_hunk(direction)
+    if not M.win or not vim.api.nvim_win_is_valid(M.win) or #M.hunk_ranges == 0 then return end
+    local cur_line = vim.api.nvim_win_get_cursor(M.win)[1]
+
+    if direction == "next" then
+        for _, range in ipairs(M.hunk_ranges) do
+            if range.start_line > cur_line then
+                vim.api.nvim_win_set_cursor(M.win, { range.start_line, 0 })
+                return
+            end
+        end
+        -- Wrap around to first hunk
+        vim.api.nvim_win_set_cursor(M.win, { M.hunk_ranges[1].start_line, 0 })
+    else
+        for i = #M.hunk_ranges, 1, -1 do
+            local range = M.hunk_ranges[i]
+            if range.start_line < cur_line then
+                vim.api.nvim_win_set_cursor(M.win, { range.start_line, 0 })
+                return
+            end
+        end
+        -- Wrap around to last hunk
+        vim.api.nvim_win_set_cursor(M.win, { M.hunk_ranges[#M.hunk_ranges].start_line, 0 })
+    end
+end
+
+--- Setup interactive keymaps on the diff studio buffer
+--- @param buf number
+local function setup_keymaps(buf)
+    -- Hunk navigation
+    vim.keymap.set("n", "]h", function() jump_hunk("next") end, { buffer = buf, desc = "Next hunk" })
+    vim.keymap.set("n", "[h", function() jump_hunk("prev") end, { buffer = buf, desc = "Previous hunk" })
+    vim.keymap.set("n", "}", function() jump_hunk("next") end,  { buffer = buf, desc = "Next hunk" })
+    vim.keymap.set("n", "{", function() jump_hunk("prev") end,  { buffer = buf, desc = "Previous hunk" })
+
+    -- Refresh
+    vim.keymap.set("n", "r", function()
+        M.refresh(function()
+            vim.notify("Diff refreshed", vim.log.levels.INFO, { title = "Ktec-Git" })
+        end)
+    end, { buffer = buf, desc = "Refresh diff" })
+end
+
 --- Refresh the diff studio content
 --- @param cb? function
 function M.refresh(cb)
@@ -148,6 +207,7 @@ function M.open(file, opts)
     M.win = win
     M.buf = buf
     M.renderer = ui.renderer.new(buf)
+    setup_keymaps(buf)
 
     M.refresh()
 end
