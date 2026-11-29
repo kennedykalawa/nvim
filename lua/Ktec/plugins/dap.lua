@@ -36,10 +36,11 @@ return {
         vim.keymap.set("n", "<F10>", dap.step_over, { desc = "Debug: Step Over" })
         vim.keymap.set("n", "<F11>", dap.step_into, { desc = "Debug: Step Into" })
         vim.keymap.set("n", "<F12>", dap.step_out, { desc = "Debug: Step Out" })
-        vim.keymap.set("n", "<Leader>b", dap.toggle_breakpoint, { desc = "Debug: Toggle Breakpoint" })
-        vim.keymap.set("n", "<Leader>B", function() dap.set_breakpoint(vim.fn.input("Breakpoint condition: ")) end, { desc = "Debug: Conditional Breakpoint" })
-        vim.keymap.set("n", "<Leader>lp", function() dap.set_breakpoint(nil, nil, vim.fn.input("Log point message: ")) end, { desc = "Debug: Log Point" })
-        vim.keymap.set("n", "<Leader>dr", dap.repl.open, { desc = "Debug: Open REPL" })
-        vim.keymap.set("n", "<Leader>dl", dap.run_last, { desc = "Debug: Run Last" })
+        vim.keymap.set("n", "<F9>", dap.toggle_breakpoint, { desc = "Debug: Toggle Breakpoint" })
+        vim.keymap.set("n", "<leader>db", dap.toggle_breakpoint, { desc = "Debug: Toggle Breakpoint" })
+        vim.keymap.set("n", "<leader>dB", function() dap.set_breakpoint(vim.fn.input("Breakpoint condition: ")) end, { desc = "Debug: Conditional Breakpoint" })
+        vim.keymap.set("n", "<leader>lp", function() dap.set_breakpoint(nil, nil, vim.fn.input("Log point message: ")) end, { desc = "Debug: Log Point" })
+        vim.keymap.set("n", "<leader>dr", dap.repl.open, { desc = "Debug: Open REPL" })
+        vim.keymap.set("n", "<leader>dl", dap.run_last, { desc = "Debug: Run Last" })
     end,
 }
