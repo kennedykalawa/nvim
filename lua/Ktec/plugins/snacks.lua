@@ -110,6 +110,7 @@ return {
             rename = { enabled = true },
             scratch = { enabled = true },
             explorer = { enabled = true },
+            notifier = { enabled = true, timeout = 3000 },
             lazygit = { enabled = true },
             dashboard = {
                 enabled = false,
@@ -226,6 +227,8 @@ return {
             { "<leader>e",   function() require("snacks").explorer() end,                 desc = "File Explorer" },
             { "<leader>.",   function() require("snacks").scratch() end,                  desc = "Toggle Scratchpad" },
             { "<leader>bs",  function() require("snacks").scratch.select() end,           desc = "Select Scratchpad" },
+            { "<leader>un",  function() require("snacks").notifier.show_history() end,    desc = "Notification History" },
+            { "<leader>uN",  function() require("snacks").notifier.hide() end,            desc = "Dismiss Notifications" },
             { "<leader>bd",  function() require("snacks").bufdelete() end,               desc = "Delete buffer" },
             { "<leader>pf",  function() require("snacks").picker.files() end,            desc = "Find files" },
             { "<leader>pr",  function() require("snacks").picker.recent() end,           desc = "Recent files" },
