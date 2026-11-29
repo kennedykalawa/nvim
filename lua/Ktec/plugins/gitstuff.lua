@@ -168,9 +168,9 @@ return {
         "folke/snacks.nvim",
         optional = true,
         keys = {
-            -- LazyGit Full TUI (The ultimate terminal Git client)
-            { "<leader>gg",  function() require("snacks").lazygit() end,               desc = "LazyGit" },
-            { "<leader>lg",  function() require("snacks").lazygit() end,               desc = "LazyGit" },
+            -- Ktec-Git Unified Native Dashboard (replaces LazyGit/Neogit)
+            { "<leader>gg",  function() require("ktec-git").open() end,               desc = "Ktec-Git Dashboard" },
+            { "<leader>lg",  function() require("snacks").lazygit() end,               desc = "LazyGit (external TUI)" },
             { "<leader>gl",  function() require("snacks").lazygit.log() end,           desc = "LazyGit commits log" },
             { "<leader>gfl", function() require("snacks").lazygit.log_file() end,      desc = "LazyGit current file log" },
 
