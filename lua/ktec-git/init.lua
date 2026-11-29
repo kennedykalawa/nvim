@@ -10,6 +10,8 @@ local M = {
 
 function M.setup(opts)
     config.setup(opts)
+    require("ktec-git.gitlens.blame").setup(opts and opts.blame)
+    require("ktec-git.views.conflict").setup()
 end
 
 -- Open Ktec-Git Status Dashboard
@@ -30,6 +32,31 @@ end
 -- Open Ktec-Git Branch Manager
 function M.branch(opts)
     require("ktec-git.views.branch").open(opts)
+end
+
+-- Inspect Blame card for current line
+function M.inspect_blame()
+    require("ktec-git.gitlens.blame").inspect()
+end
+
+-- Toggle GitLens inline ghost blame text
+function M.toggle_blame()
+    require("ktec-git.gitlens.blame").toggle()
+end
+
+-- Copy remote permalink to clipboard
+function M.copy_permalink(mode)
+    require("ktec-git.gitlens.remote").copy_permalink(mode)
+end
+
+-- Open file / lines on GitHub / GitLab in browser
+function M.open_in_browser(mode)
+    require("ktec-git.gitlens.remote").open_in_browser(mode)
+end
+
+-- Open Quick Actions Help & Cheat Sheet
+function M.help()
+    require("ktec-git.views.help").open()
 end
 
 M.status = setmetatable({}, {
@@ -56,6 +83,24 @@ M.branch_view = setmetatable({}, {
     end,
 })
 
+M.blame = setmetatable({}, {
+    __index = function(_, k)
+        return require("ktec-git.gitlens.blame")[k]
+    end,
+})
+
+M.remote = setmetatable({}, {
+    __index = function(_, k)
+        return require("ktec-git.gitlens.remote")[k]
+    end,
+})
+
+M.conflict = setmetatable({}, {
+    __index = function(_, k)
+        return require("ktec-git.views.conflict")[k]
+    end,
+})
+
 -- User commands
 vim.api.nvim_create_user_command("KtecGit", function()
     M.open()
@@ -73,5 +118,29 @@ end, { desc = "Open Ktec-Git Commit Assistant" })
 vim.api.nvim_create_user_command("KtecGitBranch", function()
     M.branch()
 end, { desc = "Open Ktec-Git Branch Manager" })
+
+vim.api.nvim_create_user_command("KtecGitBlame", function()
+    M.inspect_blame()
+end, { desc = "Inspect Git Blame on current line" })
+
+vim.api.nvim_create_user_command("KtecGitBlameToggle", function()
+    M.toggle_blame()
+end, { desc = "Toggle GitLens inline ghost blame" })
+
+vim.api.nvim_create_user_command("KtecGitBrowse", function()
+    M.open_in_browser()
+end, { desc = "Open file on GitHub / GitLab in browser" })
+
+vim.api.nvim_create_user_command("KtecGitCopy", function()
+    M.copy_permalink()
+end, { desc = "Copy GitHub / GitLab permalink to clipboard" })
+
+vim.api.nvim_create_user_command("KtecGitConflict", function()
+    require("ktec-git.views.conflict").attach()
+end, { desc = "Attach merge conflict resolver to buffer" })
+
+vim.api.nvim_create_user_command("KtecGitHelp", function()
+    M.help()
+end, { desc = "Open Ktec-Git Keymaps & Action Palette" })
 
 return M

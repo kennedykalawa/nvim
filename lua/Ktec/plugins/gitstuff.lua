@@ -71,8 +71,8 @@ return {
                 map("n", "<leader>ghw", gs.toggle_word_diff, "Toggle word diff")
 
                 -- Blame
-                map("n", "<leader>ghb", function() gs.blame_line({ full = true }) end, "Blame commit info (popup)")
-                map("n", "<leader>ghB", gs.toggle_current_line_blame, "Toggle inline blame ghost text")
+                map("n", "<leader>ghb", function() require("ktec-git").inspect_blame() end, "Ktec-Git Blame inspector")
+                map("n", "<leader>ghB", function() require("ktec-git").toggle_blame() end, "Toggle GitLens inline blame")
 
                 -- Diffing
                 map("n", "<leader>ghD", gs.diffthis, "Diff buffer vs index")
@@ -188,22 +188,20 @@ return {
             -- GitLens remote links (open / copy GitHub / GitLab permalinks)
             {
                 "<leader>go",
-                function() require("snacks").gitbrowse() end,
+                function() require("ktec-git").open_in_browser() end,
                 mode = { "n", "v" },
                 desc = "Open on GitHub / GitLab (remote)",
             },
             {
                 "<leader>gy",
-                function()
-                    require("snacks").gitbrowse({
-                        open = function(url)
-                            vim.fn.setreg("+", url)
-                            vim.notify("Copied permalink: " .. url, vim.log.levels.INFO, { title = "Git Remote" })
-                        end,
-                    })
-                end,
+                function() require("ktec-git").copy_permalink() end,
                 mode = { "n", "v" },
                 desc = "Copy GitHub / GitLab permalink",
+            },
+            {
+                "<leader>g?",
+                function() require("ktec-git").help() end,
+                desc = "Ktec-Git Action Palette & Cheat Sheet",
             },
 
             -- Snacks Git Pickers (Fuzzy search with instant live diff preview)
@@ -213,5 +211,20 @@ return {
             { "<leader>gL",  function() require("snacks").picker.git_log_line() end,                       desc = "Line history (GitLens)" },
             { "<leader>gf",  function() require("snacks").picker.git_log_file() end,                       desc = "File commit history" },
         },
+    },
+
+    -- ─── 7. Ktec-Git: Next-Gen Unified Git Suite & GitLens Engine ───────────
+    {
+        name = "ktec-git",
+        dir = vim.fn.stdpath("config"),
+        event = "VeryLazy",
+        config = function()
+            require("ktec-git").setup({
+                blame = {
+                    enabled = true,
+                    delay = 300,
+                },
+            })
+        end,
     },
 }
