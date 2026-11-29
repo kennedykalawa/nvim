@@ -45,6 +45,16 @@ function M.setup()
     
     -- Line blame ghost text
     set_hl("KtecGitBlameGhost",   { italic = true, link = "Comment" })
+
+    -- Git Graph Lanes & Badges
+    set_hl("KtecGitGraphLane1",   { fg = "#7dcfff", bold = true })
+    set_hl("KtecGitGraphLane2",   { fg = "#bb9af7", bold = true })
+    set_hl("KtecGitGraphLane3",   { fg = "#73daca", bold = true })
+    set_hl("KtecGitGraphLane4",   { fg = "#e0af68", bold = true })
+    set_hl("KtecGitGraphLane5",   { fg = "#f7768e", bold = true })
+    set_hl("KtecGitGraphTag",     { fg = "#e0af68", bold = true })
+    set_hl("KtecGitGraphHead",    { fg = "#73daca", bold = true })
+    set_hl("KtecGitGraphBranch",  { fg = "#7aa2f7", bold = true })
 end
 
 -- Refresh on ColorScheme change
