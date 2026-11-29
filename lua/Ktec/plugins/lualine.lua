@@ -31,11 +31,11 @@ return {
         local diff = {
             "diff",
             colored = true,
-            symbols = { added = " ", modified = " ", removed = " " },
+            symbols = { added = " ", modified = " ", removed = " " },
         }
 
         local filename = { "filename", file_status = true, path = 0 }
-        local branch   = { "branch", icon = { "", color = { fg = "#A6D4DE" } }, "|" }
+        local branch   = { "branch", icon = { "", color = { fg = "#A6D4DE" } } }
 
         lualine.setup({
             icons_enabled = true,
