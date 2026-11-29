@@ -29,6 +29,13 @@ function M.get_root(cwd)
     return nil
 end
 
+--- Check whether current or given path is inside a git repository
+--- @param cwd? string
+--- @return boolean
+function M.is_git_repo(cwd)
+    return M.get_root(cwd) ~= nil
+end
+
 --- Prepare git command arguments list
 --- @param args string[]|string
 --- @return string[]
