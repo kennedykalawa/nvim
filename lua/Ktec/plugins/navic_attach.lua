@@ -51,6 +51,11 @@ return {
           local navic = require("nvim-navic")
           if navic then
             navic.attach(client, args.buf)
+            pcall(function()
+              if vim.bo[args.buf].buftype == "" then
+                vim.wo.winbar = "%{%v:lua.require'nvim-navic'.get_location()%}"
+              end
+            end)
           end
         end
       end,
