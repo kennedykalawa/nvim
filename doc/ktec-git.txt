@@ -1,0 +1,179 @@
+*ktec-git.txt*  Next-Generation Unified Git Suite for Neovim
+
+==============================================================================
+CONTENTS                                                    *ktec-git-contents*
+
+    1. Introduction ................................... |ktec-git-introduction|
+    2. Quick Start & Keymaps ........................... |ktec-git-keymaps|
+    3. User Commands ................................... |ktec-git-commands|
+    4. Views & Modules ................................. |ktec-git-views|
+        4.1 Status Dashboard .......................... |ktec-git-dashboard|
+        4.2 Diff Studio ............................... |ktec-git-diff|
+        4.3 Commit Assistant .......................... |ktec-git-commit|
+        4.4 Branch Manager ............................ |ktec-git-branch|
+        4.5 GitLens Blame ............................. |ktec-git-blame|
+        4.6 Remote Permalinks ......................... |ktec-git-remote|
+        4.7 Conflict Resolver ......................... |ktec-git-conflict|
+        4.8 Help Action Palette ....................... |ktec-git-help|
+    5. Configuration ................................... |ktec-git-config|
+
+==============================================================================
+1. INTRODUCTION                                         *ktec-git-introduction*
+
+ktec-git is a native, modern, blazingly fast Git interface designed to provide
+a unified experience superior to VS Code GitLens, LazyGit, and Neogit within
+Neovim (0.10+).
+
+It features:
+- Unified status dashboard with live diff preview.
+- Interactive Diff Studio with single-hunk and visual line staging.
+- Conventional commit assistant with character count guard.
+- Branch manager with merge, rename, and tracking status.
+- GitLens-style inline ghost blame and rich floating inspector cards.
+- Remote permalink generator (GitHub, GitLab, Bitbucket) and browser opener.
+- 3-way visual merge conflict resolver.
+- Intelligent multi-row action palette and quick cheat sheet.
+
+==============================================================================
+2. QUICK START & KEYMAPS                                    *ktec-git-keymaps*
+
+Recommended keymaps configured in your setup:
+
+    <leader>gg    Open Unified Status Dashboard (|ktec-git-dashboard|)
+    <leader>gd    Open Hunk & Inline Diff Studio (|ktec-git-diff|)
+    <leader>gc    Open Conventional Commit Assistant (|ktec-git-commit|)
+    <leader>gb    Open Branch & Remote Manager (|ktec-git-branch|)
+    <leader>ghb   Inspect Blame Card on current line (|ktec-git-blame|)
+    <leader>ghB   Toggle inline ghost blame (|ktec-git-blame|)
+    <leader>gy    Copy GitHub/GitLab permalink to clipboard (|ktec-git-remote|)
+    <leader>go    Open GitHub/GitLab permalink in browser (|ktec-git-remote|)
+    <leader>g?    Open Keymaps & Action Palette (|ktec-git-help|)
+
+==============================================================================
+3. USER COMMANDS                                           *ktec-git-commands*
+
+:KtecGit                     Open the Unified Status Dashboard
+:KtecGitDiff [file]          Open Diff Studio for current or specified file
+:KtecGitCommit               Open Conventional Commit Assistant modal
+:KtecGitBranch               Open Branch & Remote Manager
+:KtecGitBlame                Inspect rich Git Blame card on active line
+:KtecGitBlameToggle          Toggle inline ghost blame text on/off
+:KtecGitBrowse               Open active file or selection in web browser
+:KtecGitCopy                 Copy permalink for file + selection to clipboard
+:KtecGitConflict             Attach visual merge conflict resolver to buffer
+:KtecGitHelp                 Open Quick Actions Cheat Sheet Palette
+
+==============================================================================
+4. VIEWS & MODULES                                            *ktec-git-views*
+
+4.1 STATUS DASHBOARD                                       *ktec-git-dashboard*
+
+Opened via `:KtecGit` or `<leader>gg`.
+Displays working tree in a dual-pane layout:
+- Left Pane: Working tree sections (Staged, Unstaged, Untracked, Commits, Stashes).
+- Right Pane: Live synchronized diff preview updating on cursor movement.
+
+Keymaps inside Dashboard:
+    s              Stage file or section
+    u              Unstage file or section
+    a              Stage all changes
+    U              Unstage all changes
+    X              Discard file changes (with confirmation)
+    d / <CR>       Open interactive Diff Studio
+    c              Open Conventional Commit modal
+    b              Open Branch Manager
+    P              Push commits to remote
+    p              Pull commits from remote (rebase)
+    r              Refresh dashboard state
+    ?              Toggle Action Cheat Sheet
+    q / <Esc>      Close dashboard
+
+4.2 DIFF STUDIO                                                *ktec-git-diff*
+
+Opened via `:KtecGitDiff` or `<leader>gd`.
+Keymaps inside Diff Studio:
+    s              Stage hunk under cursor
+    v + s          Stage selected visual lines only
+    u              Unstage hunk under cursor
+    ]h / [h        Jump to next / previous diff hunk
+    w              Toggle token/word-level diff highlighting
+    X              Discard hunk under cursor
+    r              Refresh diff
+    ?              Toggle Action Cheat Sheet
+    q / <Esc>      Close view
+
+4.3 COMMIT ASSISTANT                                         *ktec-git-commit*
+
+Opened via `:KtecGitCommit` or `<leader>gc`.
+Keymaps inside Commit Modal:
+    <C-CR> / <C-s> Execute commit
+    <C-p>          Commit and push immediately to remote
+    <C-a>          Toggle amend previous commit
+    <Esc> / q      Cancel commit
+
+4.4 BRANCH MANAGER                                           *ktec-git-branch*
+
+Opened via `:KtecGitBranch` or `<leader>gb`.
+Keymaps inside Branch Manager:
+    <CR>           Checkout highlighted branch
+    n              Create and checkout new branch
+    m              Merge highlighted branch into HEAD
+    r              Rename highlighted local branch
+    d              Delete branch safely
+    D              Force delete branch
+    ?              Toggle Action Cheat Sheet
+    q / <Esc>      Close view
+
+4.5 GITLENS BLAME                                             *ktec-git-blame*
+
+Provides real-time debounced inline ghost blame at the end of the line.
+Press `<leader>ghb` or `:KtecGitBlame` to open a floating inspector displaying:
+- Commit SHA and short hash
+- Author and committer details
+- Relative and formatted date
+- Full commit message body
+- Diffstat summary
+- Quick actions: `y` copy hash, `o` open Diff Studio, `q` close.
+
+4.6 REMOTE PERMALINKS                                        *ktec-git-remote*
+
+Generates canonical URLs for GitHub, GitLab, and Bitbucket.
+Select lines in visual mode and press `<leader>gy` to copy or `<leader>go` to open.
+
+4.7 CONFLICT RESOLVER                                      *ktec-git-conflict*
+
+Automatically decorates merge conflicts.
+Keymaps:
+    ]x / [x        Next / previous conflict
+    o              Choose Ours (Keep current change)
+    t              Choose Theirs (Keep incoming change)
+    b              Choose Both (Keep both changes)
+    0              Choose None (Discard conflict)
+
+4.8 HELP ACTION PALETTE                                        *ktec-git-help*
+
+Press `?` in any view or run `:KtecGitHelp` to view an interactive cheat sheet
+categorized into Navigation, Staging, Diffs, Commits, Branches, and Conflicts.
+
+==============================================================================
+5. CONFIGURATION                                             *ktec-git-config*
+
+Call setup in your configuration:
+>lua
+    require("ktec-git").setup({
+        blame = {
+            enabled = true,
+            delay = 300,
+            hl_group = "Comment",
+            format = "   󰊢 %s • %s • %s",
+        },
+        ui = {
+            border = "rounded",
+            width_ratio = 0.90,
+            height_ratio = 0.84,
+        },
+    })
+<
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
