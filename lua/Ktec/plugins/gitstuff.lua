@@ -179,6 +179,8 @@ return {
         keys = {
             -- Ktec-Git Unified Native Dashboard (replaces LazyGit/Neogit)
             { "<leader>gg",  function() require("ktec-git").open() end,               desc = "Ktec-Git Dashboard" },
+            { "<leader>gc",  function() require("ktec-git").commit() end,             desc = "Ktec-Git Commit Assistant" },
+            { "<leader>gb",  function() require("ktec-git").branch() end,             desc = "Ktec-Git Branch Manager" },
             { "<leader>lg",  function() require("snacks").lazygit() end,               desc = "LazyGit (external TUI)" },
             { "<leader>gl",  function() require("snacks").lazygit.log() end,           desc = "LazyGit commits log" },
             { "<leader>gfl", function() require("snacks").lazygit.log_file() end,      desc = "LazyGit current file log" },
@@ -205,9 +207,8 @@ return {
             },
 
             -- Snacks Git Pickers (Fuzzy search with instant live diff preview)
-            { "<leader>gb",  function() require("snacks").picker.git_branches({ layout = "select" }) end, desc = "Git branches (switch/create)" },
-            { "<leader>gbr", function() require("snacks").picker.git_branches({ layout = "select" }) end, desc = "Git branches (alias)" },
-            { "<leader>gc",  function() require("snacks").picker.git_log() end,                            desc = "Git commit history (picker)" },
+            { "<leader>gB",  function() require("snacks").picker.git_branches({ layout = "select" }) end, desc = "Git branches (picker)" },
+            { "<leader>gC",  function() require("snacks").picker.git_log() end,                            desc = "Git commit history (picker)" },
             { "<leader>gs",  function() require("snacks").picker.git_status() end,                         desc = "Git status (interactive stage)" },
             { "<leader>gL",  function() require("snacks").picker.git_log_line() end,                       desc = "Line history (GitLens)" },
             { "<leader>gf",  function() require("snacks").picker.git_log_file() end,                       desc = "File commit history" },

@@ -151,6 +151,7 @@ local function render_dashboard(status, commits, stashes)
         { key = "a", label = "Stage All" },
         { key = "U", label = "Unstage All" },
         { key = "c", label = "Commit" },
+        { key = "b", label = "Branch" },
         { key = "P", label = "Push" },
         { key = "p", label = "Pull" },
         { key = "X", label = "Discard" },
@@ -384,6 +385,24 @@ local function setup_keymaps(buf)
 
     -- Discard
     vim.keymap.set("n", "X", action_discard, { buffer = buf, desc = "Discard file changes" })
+
+    -- Commit assistant
+    vim.keymap.set("n", "c", function()
+        require("ktec-git.views.commit").open({
+            on_commit = function()
+                M.refresh()
+            end,
+        })
+    end, { buffer = buf, desc = "Open Commit Assistant" })
+
+    -- Branch manager
+    vim.keymap.set("n", "b", function()
+        require("ktec-git.views.branch").open({
+            on_change = function()
+                M.refresh()
+            end,
+        })
+    end, { buffer = buf, desc = "Open Branch Manager" })
 
     -- Push / Pull
     vim.keymap.set("n", "P", function()
