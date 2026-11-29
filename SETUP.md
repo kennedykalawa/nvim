@@ -17,6 +17,8 @@ plugin, workflow, or keymap changes.
 | `lua/Ktec/plugins/previews.lua` | Browser previews, API requests, tasks, database UI. |
 | `lua/Ktec/plugins/coderunner.lua` | Run the current file or selection in a terminal. |
 | `lua/Ktec/plugins/extras.lua` | Extra editing, git, markdown, folding, movement, and utility plugins. |
+| `lua/Ktec/plugins/reader.lua` | In-editor document reader plugin for PDF, DOCX, and Markdown. |
+| `lua/Ktec/reader/` | Core extraction engine (`pdf.lua`, `docx.lua`, `init.lua`). |
 | `lua/current-theme.lua` | Persisted theme loaded at startup. |
 
 ## Keymap Rules
@@ -338,6 +340,35 @@ Commands are also available:
 | `<leader>ef` | Open MiniFiles at current file |
 | `<leader>cw` | Trim trailing whitespace |
 | `sj` / `sk` | Join/split arguments with MiniSplitJoin |
+
+## Document Reader (PDF, DOCX, Markdown)
+
+A native, high-performance in-editor document reader suite with automated format extraction and visual markdown rendering:
+- **Automatic loading**: Opening any `*.pdf`, `*.docx`, or `*.doc` file automatically triggers the reader.
+- **PDF Engine**: High-fidelity text and page layout extraction via `pdftotext -layout`.
+- **DOCX Engine**: Built-in Python 3 OpenXML stream parser converting Word document headings, bullet points, and paragraphs into clean Markdown.
+- **Visual Styling**: Direct integration with `render-markdown.nvim` for rich headers, callouts, and clean typography.
+- **OS Fallback**: One-touch external viewer launch (`xdg-open`) via `gx` or `<leader>vo`.
+
+| Key / Command | Action |
+| --- | --- |
+| `<leader>vr` | Prompt / open document in reader buffer |
+| `<leader>vo` or `gx` | Open current document in system GUI viewer (`xdg-open`) |
+| `q` (in reader) | Close document reader buffer |
+| `r` (in reader) | Reload and re-extract document contents |
+| `]]` / `[[` | Jump to next / previous section header or page break |
+| `:DocReader [path]` | Open specific document in reader buffer |
+| `:DocOpenExternal [path]` | Open specific document in system GUI viewer |
+
+## Debugger (DAP) & VS Code Parity Upgrades
+
+- **DAP Keymaps**: Dedicated non-colliding `<leader>db` toggle breakpoint, `<leader>dc` continue, `<leader>di` step into, `<leader>do` step out, `<leader>dO` step over, `<leader>dt` terminate, `<leader>du` UI toggle.
+- **Inline Evaluations**: `nvim-dap-virtual-text` activated to show live variable values directly at line ends during debug sessions.
+- **Breadcrumbs**: `nvim-navic` hierarchical code context connected to `lualine` statusline and code window sticky `winbar`.
+- **Sidebar Explorer**: Snacks file explorer with full Git staging markers, tree view, and sidebar docking.
+- **Floating Scratchpad**: Persistent floating scratchpad `<leader>.` for instant notes and scratchpad code execution.
+- **Performance Guard**: Automatic large-file detector (`snacks.bigfile`) preventing syntax highlighter freezes on files > 1.5MB.
+- **AST Shrink Keymap**: Incremental selection expand (`<C-space>`) and decremental shrink (`<C-M-space>`) in Treesitter.
 
 ## Maintenance Checklist
 
