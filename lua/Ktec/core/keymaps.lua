@@ -74,6 +74,19 @@ vim.api.nvim_create_autocmd("TextYankPost", {
     callback = function() vim.highlight.on_yank() end,
 })
 
+-- Auto trim trailing whitespace on save for code files
+vim.api.nvim_create_autocmd("BufWritePre", {
+    desc = "Trim trailing whitespace on save",
+    group = vim.api.nvim_create_augroup("ktec-trim-whitespace", { clear = true }),
+    callback = function()
+        if vim.bo.buftype == "" and vim.bo.filetype ~= "markdown" and vim.bo.filetype ~= "diff" then
+            local cur = vim.api.nvim_win_get_cursor(0)
+            vim.cmd([[silent! keeppatterns %s/\s\+$//e]])
+            pcall(vim.api.nvim_win_set_cursor, 0, cur)
+        end
+    end,
+})
+
 -- Tabs
 vim.keymap.set("n", "<leader>to", "<cmd>tabnew<CR>",   { desc = "New tab" })
 vim.keymap.set("n", "<leader>tx", "<cmd>tabclose<CR>", { desc = "Close tab" })
